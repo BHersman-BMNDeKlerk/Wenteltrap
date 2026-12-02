@@ -71,6 +71,9 @@ verouderd gemarkeerd.
   een plaat op de kolom en aan beide bomen.
 - Elke koppeling heeft op de kolom een plaat van 250x300, zo breed als de kolom, met links en rechts een
   anker. De tabel geeft per koppeling de grootste trek en afschuiving per anker.
+- Verplaatsing bij volledige belasting: grootste zakking en horizontale verplaatsing, de doorbuiging van een
+  trede tussen de bomen (ligger op twee steunpunten met de werkelijke, breder wordende trede) en een
+  grafiek van de zakking per trede aan de binnenboom, midden op de trede en aan de buitenboom.
 - Bij de tabel staat een schema: een plattegrond met de krachten op de vloeren en een aanzicht van de
   kolom met de krachten uit de koppelingen.
 - Belasting: eigen gewicht en een veranderlijke belasting in kN/m2 op alle treden, in te vullen naar de

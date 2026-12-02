@@ -23,6 +23,7 @@
   --accent-ink: #ffffff;
   --ok: #17734a;
   --warn: #b3261e;          /* maatlijn-rood uit de tekening */
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;   /* binnenboom, midden trede, buitenboom */
   --scene-bg: #dfe5ea;
   --scene-floor: #eef1f4;
   --scene-grid: #c3ccd5;
@@ -34,14 +35,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #10151b; --panel: #161d25; --ink: #e5eaf0; --muted: #94a1ae; --line: #2a3440;
-    --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e;
+    --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e; --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
     --scene-bg: #0c1116; --scene-floor: #151c24; --scene-grid: #25303b; --scene-grid-major: #3b4856;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #10151b; --panel: #161d25; --ink: #e5eaf0; --muted: #94a1ae; --line: #2a3440;
-  --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e;
+  --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e; --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
   --scene-bg: #0c1116; --scene-floor: #151c24; --scene-grid: #25303b; --scene-grid-major: #3b4856;
   color-scheme: dark;
 }
@@ -181,6 +182,32 @@ body {
 }
 .tablewrap tr.sum th, .tablewrap tr.sum td { color: var(--muted); }
 #load-out { display: grid; gap: 10px; }
+#load-out.stale .disp { opacity: 0.45; }
+.disp h3 {
+  margin: 0 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 12px;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+}
+.disp .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin: 0 0 8px; }
+.disp .stats > div { border-left: 2px solid var(--line); padding-left: 9px; min-width: 0; }
+.disp dt { font-size: 12px; color: var(--muted); }
+.disp dd { margin: 0; }
+.disp .val { font-family: var(--font-data); font-weight: 500; font-size: 18px; font-variant-numeric: tabular-nums; }
+.disp .sub { font-size: 11.5px; color: var(--muted); }
+.disp .chart { position: relative; max-width: 720px; }
+.disp svg { display: block; width: 100%; height: auto; }
+.c-grid { stroke: var(--line); stroke-width: 1; }
+.c-ax { font: 11px var(--font-data); fill: var(--muted); }
+.c-lab { font: 12px var(--font-body); fill: var(--ink); }
+.c-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.c-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.c-tip {
+  position: absolute; top: 6px; display: grid; gap: 2px; padding: 6px 8px; font-size: 12px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); pointer-events: none; white-space: nowrap;
+}
+.c-tip span { display: flex; align-items: center; gap: 6px; }
+.c-tip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.c-tip em { font-style: normal; font-family: var(--font-data); margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; }
 .figs { display: flex; flex-wrap: wrap; gap: 14px 32px; }
 .figs figure { margin: 0; min-width: 0; }
 .figs figcaption {
@@ -387,6 +414,11 @@ body {
           <p id="load-status" role="status">Nog niet berekend. De uitkomst wordt alleen bijgewerkt als je op de knop drukt.</p>
         </header>
         <div id="load-out" hidden>
+          <section class="disp" aria-labelledby="disp-title">
+            <h3 id="disp-title">Verplaatsing bij volledige belasting</h3>
+            <dl class="stats" id="disp-stats"></dl>
+            <div class="chart" id="disp-chart"></div>
+          </section>
           <div class="figs" id="load-figs"></div>
           <p class="note legend"><span class="dot push"></span> drukt op het steunpunt <span class="dot pull"></span> trekt aan het steunpunt
             <span class="arr">→</span> kracht van de trap op het steunpunt; in de plattegrond horizontaal, bij de kolom verticaal</p>
@@ -1310,9 +1342,11 @@ function computeLoads(q, heavyTreads) {
   const share = (rc - rI) / (rO - rI);
   const wG = area * (d.t * OAK.g + CARRIER * STEEL.g) + 2 * (d.rOut - d.rIn) * 25 * CARRIER * STEEL.g;
   const wQ = area * q * 1e-3;
+  const treadNodes = [];
   for (let i = 1; i <= d.nT; i++) {
     const f = (i - 0.5) * d.dA, ni = inner.at(f), no = outer.at(f);
     const big = heavy.has(i);
+    treadNodes.push([ni, no, big]);
     els.push({ i: ni, j: no, ...(big ? treadHeavy : tread), name: 'Trede ' + nr(i),
       prof: { name: `Trede eiken ${d.t} op drager ${CARRIER}${big ? ' + koker 100x100x5' : ''}`, x: Math.round(bw), y: d.t + CARRIER, note: 'gemiddelde tredebreedte' } });
     if (big) { FG[no] += wK / 2; FG[ni] += wK / 2; }
@@ -1391,8 +1425,78 @@ function computeLoads(q, heavyTreads) {
   }
   let sag = 0;
   for (let i = 0; i < nodes.length; i++) sag = Math.max(sag, -(sol.U[0][i * 6 + 1] + sol.U[1][i * 6 + 1]));
+
+  // Eigen doorbuiging van een trede tussen de bomen: ligger op twee steunpunten (hart binnenboom tot hart
+  // buitenboom) met de werkelijke, naar buiten breder wordende doorsnede en een belasting die met de straal
+  // toeneemt. Berekend met de eenheidslastmethode; geeft de doorbuiging midden en de grootste.
+  const treadSec = (b, big) => {
+    const a1 = b * CARRIER, a2 = 2 * CARRIER * 25, c = (a1 * 1.5 + a2 * 15.5) / (a1 + a2);
+    let I = b * CARRIER ** 3 / 12 + a1 * (c - 1.5) ** 2 + 2 * CARRIER * 25 ** 3 / 12 + a2 * (c - 15.5) ** 2
+      + OAK.E / STEEL.E * b * d.t ** 3 / 12;
+    if (big) I += BOX_SEC.I;
+    return STEEL.E * I;
+  };
+  const treadBend = big => {
+    const L = rO - rI, n = 120, dx = L / n, xs = [], wg = [], wq = [], EI = [];
+    for (let k = 0; k <= n; k++) {
+      const r = rI + k * dx, b = Math.max(10, r * d.dA), onTread = r >= d.rIn && r <= d.rOut;
+      xs.push(k * dx);
+      wg.push((onTread ? b * (d.t * OAK.g + CARRIER * STEEL.g) + 2 * 25 * CARRIER * STEEL.g : 0) + (big ? BOX_SEC.A * STEEL.g : 0));
+      wq.push(onTread ? b * q * 1e-3 : 0);
+      EI.push(treadSec(b, big));
+    }
+    // Momentenlijn van een ligger op twee steunpunten onder een verdeelde belasting w(x)
+    const moments = w => {
+      let W = 0, Wx = 0;
+      for (let k = 0; k <= n; k++) { const c = (k === 0 || k === n) ? 0.5 : 1; W += w[k] * c * dx; Wx += w[k] * xs[k] * c * dx; }
+      const RA = W - Wx / L, M = [];
+      let V = RA, m = 0;
+      M.push(0);
+      for (let k = 1; k <= n; k++) { const wa = (w[k - 1] + w[k]) / 2; m += V * dx - wa * dx * dx / 2; V -= wa * dx; M.push(m); }
+      return M;
+    };
+    const defl = (M, j) => {   // doorbuiging op punt j: integraal van M m / EI, met m de momentenlijn van een eenheidslast in j
+      const a = xs[j]; let s = 0;
+      for (let k = 0; k <= n; k++) {
+        const x = xs[k], m1 = x <= a ? x * (L - a) / L : a * (L - x) / L, c = (k === 0 || k === n) ? 0.5 : 1;
+        s += M[k] * m1 / EI[k] * c * dx;
+      }
+      return s;
+    };
+    const MG = moments(wg), MQ = moments(wq);
+    let best = { g: 0, q: 0, at: n / 2 };
+    for (let j = 6; j < n; j += 6) { const g = defl(MG, j), qq = defl(MQ, j); if (g + qq > best.g + best.q) best = { g, q: qq, at: j }; }
+    return { midG: defl(MG, n / 2), midQ: defl(MQ, n / 2), maxG: best.g, maxQ: best.q, span: L, at: xs[best.at] };
+  };
+  const bendCache = new Map();
+  const bend = big => { if (!bendCache.has(big)) bendCache.set(big, treadBend(big)); return bendCache.get(big); };
+
+  // Verplaatsingen in mm, voor eigen gewicht (G), veranderlijk (Q) en samen. Zakking is positief omlaag.
+  const down = (c, nd) => -sol.U[c][nd * 6 + 1];
+  const horiz = (c, nd) => Math.hypot(sol.U[c][nd * 6], sol.U[c][nd * 6 + 2]);
+  const treads = treadNodes.map(([ni, no, big], k) => {
+    const b = bend(big);
+    const ends = c => (down(c, ni) + down(c, no)) / 2;
+    return {
+      i: k + 1, inner: down(0, ni) + down(1, ni), outer: down(0, no) + down(1, no),
+      mid: ends(0) + ends(1) + b.midG + b.midQ, own: b.maxG + b.maxQ, ownG: b.maxG, ownQ: b.maxQ,
+      midG: ends(0) + b.midG, midQ: ends(1) + b.midQ, span: b.span,
+      hInner: Math.hypot(sol.U[0][ni * 6] + sol.U[1][ni * 6], sol.U[0][ni * 6 + 2] + sol.U[1][ni * 6 + 2]),
+      hOuter: Math.hypot(sol.U[0][no * 6] + sol.U[1][no * 6], sol.U[0][no * 6 + 2] + sol.U[1][no * 6 + 2]),
+    };
+  });
+  const top = (key, label) => treads.reduce((a, t) => (t[key] > a.v ? { v: t[key], i: t.i, label } : a), { v: -Infinity });
+  const cand = [top('inner', 'binnenboom'), top('mid', 'midden trede'), top('outer', 'buitenboom')];
+  const maxV = cand.reduce((a, c) => (c.v > a.v ? c : a));
+  const tv = treads[maxV.i - 1];
+  maxV.g = maxV.label === 'binnenboom' ? down(0, treadNodes[maxV.i - 1][0]) : maxV.label === 'buitenboom' ? down(0, treadNodes[maxV.i - 1][1]) : tv.midG;
+  maxV.q = maxV.v - maxV.g;
+  const hIn = top('hInner', 'binnenboom'), hOut = top('hOuter', 'buitenboom');
+  const maxH = hIn.v >= hOut.v ? hIn : hOut;
+  const own = top('own', 'trede');
+  const disp = { treads, maxV, maxH, own: { ...own, span: treads[0].span } };
   return {
-    rows, q, sag,
+    rows, q, sag, disp,
     WG: kN(FG.reduce((a, b) => a + b, 0)), WQ: kN(FQ.reduce((a, b) => a + b, 0)),
     d, ties, heavy: [...heavy].sort((a, b) => a - b),
     mOut: (() => {   // grootste moment in de buitenboom, buiging en wringing samen, kNm
@@ -1496,6 +1600,53 @@ function loadFigures(res, total) {
       `<svg viewBox="-800 0 ${vbW} ${vbH}" width="${Math.round(vbW / u2)}" height="400" role="img" aria-label="Aanzicht van de kolom met de krachten uit de koppelingen">${e}</svg></figure>`;
   }
   return plan + elev;
+}
+
+// Verplaatsingen: kerncijfers en een lijngrafiek van de zakking per trede (binnenboom, midden trede,
+// buitenboom), met een draadkruis en tooltip bij aanwijzen.
+function renderDisp(res) {
+  const D = res.disp, f1 = v => nl(Math.abs(v) < 0.05 ? 0 : v, 1);
+  $('disp-stats').innerHTML = [
+    ['Grootste zakking', `${f1(D.maxV.v)} mm`, `${D.maxV.label}, trede ${D.maxV.i} · eigen gewicht ${f1(D.maxV.g)}, veranderlijk ${f1(D.maxV.q)}`],
+    ['Grootste horizontale verplaatsing', `${f1(D.maxH.v)} mm`, `${D.maxH.label}, trede ${D.maxH.i}`],
+    ['Doorbuiging van een trede', `${f1(D.own.v)} mm`, `trede ${D.own.i}, ten opzichte van de bomen · overspanning ${nl(D.own.span)} mm`],
+  ].map(([t, v, s]) => `<div><dt>${t}</dt><dd class="val">${v}</dd><dd class="sub">${s}</dd></div>`).join('');
+
+  const T = D.treads, n = T.length, W = 640, H = 240, m = { l: 44, r: 112, t: 26, b: 34 };
+  const ymax = Math.max(1, ...T.map(t => Math.max(t.inner, t.mid, t.outer)));
+  const step = ymax > 20 ? 5 : ymax > 8 ? 2 : ymax > 4 ? 1 : 0.5, top = Math.ceil(ymax / step) * step;
+  const X = i => m.l + (W - m.l - m.r) * (n > 1 ? (i - 1) / (n - 1) : 0.5), Y = v => m.t + (H - m.t - m.b) * (v / top);
+  const series = [['inner', 'Binnenboom', 'var(--series-1)'], ['mid', 'Midden trede', 'var(--series-2)'], ['outer', 'Buitenboom', 'var(--series-3)']];
+  let g = '';
+  for (let v = 0; v <= top + 1e-9; v += step) g += `<line class="c-grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="c-ax" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${nl(v, step < 1 ? 1 : 0)}</text>`;
+  for (const t of T) if (t.i === 1 || t.i % 3 === 0 || t.i === n) g += `<text class="c-ax" x="${X(t.i)}" y="${H - m.b + 16}" text-anchor="middle">${t.i}</text>`;
+  g += `<text class="c-ax" x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">trede</text>`;
+  g += `<text class="c-ax" x="${m.l - 36}" y="${m.t - 14}">zakking in mm</text>`;
+  const ends = [];
+  for (const [k, name, col] of series) {
+    g += `<polyline class="c-line" style="stroke:${col}" points="${T.map(t => `${X(t.i).toFixed(1)},${Y(t[k]).toFixed(1)}`).join(' ')}"/>`;
+    ends.push({ y: Y(T[n - 1][k]), name, col });
+  }
+  ends.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 14);
+  for (const e of ends) g += `<circle cx="${W - m.r + 6}" cy="${e.y - 4}" r="4" style="fill:${e.col}"/><text class="c-lab" x="${W - m.r + 14}" y="${e.y}">${e.name}</text>`;
+  g += `<line class="c-cross" id="disp-cross" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
+  $('disp-chart').innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Zakking per trede bij volledige belasting, voor binnenboom, midden trede en buitenboom">${g}` +
+    `<rect id="disp-hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>` +
+    `<div class="c-tip" id="disp-tip" hidden></div>`;
+  const svg = $('disp-chart').querySelector('svg'), tip = $('disp-tip'), cross = $('disp-cross');
+  const show = ev => {
+    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
+    const i = Math.min(n, Math.max(1, Math.round((x - m.l) / ((W - m.l - m.r) / Math.max(1, n - 1))) + 1)), t = T[i - 1];
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+    tip.innerHTML = `<b>Trede ${i}</b>` + series.map(([k, name, col]) => `<span><i style="background:${col}"></i>${name}<em>${f1(t[k])} mm</em></span>`).join('');
+    tip.hidden = false;
+    const left = X(i) / W * r.width;
+    tip.style.left = Math.min(r.width - tip.offsetWidth, Math.max(0, left + 12)) + 'px';
+  };
+  svg.addEventListener('pointermove', show);
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); });
 }
 
 // Zoekt stap voor stap de treden waar een zware drager de buitenboom het meest ontlast: telkens komt de
@@ -1604,12 +1755,13 @@ function runLoads() {
     `<tr class="sum"><th scope="row">Belasting op de trap</th><td>${f2(res.WG)}</td><td>${f2(res.WQ)}</td><td class="tot">${f2(res.WG + res.WQ)}</td>${blank}</tr>`;
   $('load-body').innerHTML = html;
   $('load-figs').innerHTML = loadFigures(res, total);
+  renderDisp(res);
   $('load-note').textContent =
     `Karakteristieke waarden zonder belastingfactoren, bij q = ${nl(res.q, 1)} kN/m² op alle treden. V is positief als de trap ` +
     `op het steunpunt drukt, negatief als hij eraan trekt. H is de horizontale kracht, axiaal is positief bij trek in de koker, ` +
     `M is het buigend moment van de koker op de plaat. Elke koppeling is een koker 200×100×5 haaks uit een kolomvlak, onder de trap door tot aan de buitenboom, op een plaat van ${CP.w}×${CP.h} met twee ankers, links en rechts op halve hoogte (hart op hart ${2 * CP.a} mm). De trek per anker bevat ook het koppel tussen het anker en de plaatrand die op de kolom drukt. Rekenmodel: bomen, treden, kokers en kolom als staven; voetplaten en ` +
     `hoeklijn scharnierend; kokers star aan de kolomplaat en aan beide bomen. De boom rekent mee met zijn doorsnede haaks op de helling: ` +
-    `binnen ${nl(res.depthIn)} mm, buiten ${nl(res.depthOut)} mm hoog. ${res.heavy.length ? 'Zware tredendragers bij trede ' + res.heavy.join(', ') + '. ' : 'Geen zware tredendragers. '}Grootste zakking in het model: ${nl(res.sag, 1)} mm; grootste moment in de buitenboom: ${nl(res.mOut, 1)} kNm. ` +
+    `binnen ${nl(res.depthIn)} mm, buiten ${nl(res.depthOut)} mm hoog. ${res.heavy.length ? 'Zware tredendragers bij trede ' + res.heavy.join(', ') + '. ' : 'Geen zware tredendragers. '}De verplaatsingen zijn veerkrachtig en karakteristiek; de doorbuiging van een trede is gerekend als ligger op twee steunpunten tussen de harten van de bomen. Grootste moment in de buitenboom: ${nl(res.mOut, 1)} kNm. ` +
     `Indicatief, geen vervanging van de berekening van de constructeur.`;
   out.hidden = false; out.classList.remove('stale');
   loadSig = loadKey();

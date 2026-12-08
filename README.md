@@ -1,7 +1,7 @@
 # Wenteltrap generator
 
-Parametrische generator voor een stalen wenteltrap met eiken treden, met 3D-weergave in de browser,
-toetsing van de trapafmetingen en export naar IFC.
+Parametrische generator voor een stalen wenteltrap met stalen treden, met 3D-weergave in de browser,
+toetsing van de trapafmetingen en export naar IFC en DXF.
 
 ## Gebruik
 
@@ -9,16 +9,13 @@ Open `index.html` in een browser. Er is geen installatie of build nodig. De pagi
 lettertypen van een CDN, dus er is een internetverbinding nodig.
 
 - **Parameters** (links): straal en binnenstraal van de treden, looplijn, verdiepingshoogte, aantal optreden,
-  draaihoek, starthoek, draairichting, tredendikte, boomhoogtes en leuninghoogte.
+  draaihoek, starthoek, draairichting, hoogte van de stalen trede, stripbreedte van de bomen,
+  leuninghoogte en hoogte van de knieregel.
 - **Onderdelen**: stootborden, vloer boven (ook transparant), binnen- en buitenleuning en looplijn.
-- **Zware tredendragers**: 0 tot 4 treden krijgen een koker 100x100x5 onder de tredendrager, van boom tot
-  boom. De knop "Gunstigste plekken zoeken" kiest de treden waar dat de steunpunten van de buitenboom
-  het meest ontlast; de tredenummers zijn daarna los aan te passen. Elke tredendrager heeft links en
-  rechts een voetplaatje tegen de boom.
 - **Kolom KK250/10**: positie ten opzichte van het hart van de trap en de dikte van de vloeropbouw. Boven de
   kolom zitten een plaat van 16 mm, een liggende HEA160 langs de vloerrand en een hoeklijn van 12 mm; de
   bovenkant van de kolom volgt uit de verdiepingshoogte.
-- **Koppeling aan kolom**: kokers 200x100x5 haaks uit de kolomvlakken die naar de trap wijzen (bij een kolom
+- **Console aan kolom**: kokers 100x100x8 haaks uit de kolomvlakken die naar de trap wijzen (bij een kolom
   in het trapgat zijn dat er twee), onder de treden door tot aan de buitenboom. De bovenkant ligt tegen de
   laagste trede op hun weg; waar een boom hoger ligt, vult een opstand het verschil. De onderste en de
   bovenste koker zijn los aan en uit te zetten.
@@ -27,7 +24,7 @@ lettertypen van een CDN, dus er is een internetverbinding nodig.
 - **IFC-export**, steeds als IFC4 en zonder de vloer:
   - *IFC compleet*: de trap met de kolom, de HEA160 en de hoeklijn onder de vloer.
   - *IFC alleen trap*: de trap zonder het bestaande staal (kolom, HEA160 en hoeklijn onder de vloer).
-  - *IFC draadmodel trap*: de systeemlijnen van de trap uit het rekenmodel als IFC-analysemodel
+  - *IFC draadmodel trap*: de systeemlijnen van de trap als IFC-analysemodel
     (IfcStructuralAnalysisModel), met profielen en steunpunten: voetplaten en hoeklijn scharnierend,
     de aansluiting van de koker op de kolom ingeklemd.
   - *DXF 3D trap* en *DXF 3D compleet*: het 3D-model als DXF R2000 (3DFACE-vlakken, eenheid mm), met een laag per
@@ -40,15 +37,20 @@ lettertypen van een CDN, dus er is een internetverbinding nodig.
 
 ## Uitgangspunten
 
-- Trap rechtsom omhoog, 270 graden, de bovenste trede op vloerhoogte.
-- Handregel buis 42,4 mm, balusters plat 60x12, binnen- en buitenboom van plaat 300x10,
-  tredendragers van plaat 3 mm, eiken treden van 40 mm met een antislipstrook.
+Volgens de controle door de constructeur:
+
+- Trede 1200 mm met een binnenstraal van 400 mm (buitenstraal 1600 mm), rechtsom omhoog, 270 graden,
+  de bovenste trede op vloerhoogte.
+- Bomen van strip 12x250; de 250 is de breedte haaks op de helling, verticaal gemeten is de strip breder.
+- Treden samengesteld uit staal 12 mm: bovenplaat met voor- en achterplaat, breedte van 150 mm bij de
+  binnenboom tot 250 mm bij de buitenboom, gemeten haaks op de tredeneus. Een antislipstrook per trede.
+- Console koker 100x100x8, haaks uit de kolom KK250/10 onder de trap door tot aan de buitenboom, op een
+  plaat van 250x200 met twee ankers. Standaard alleen de bovenste console.
+- Handregel buis 42,4 mm, knieregel buis 33,7 mm op 500 mm boven de lijn door de tredeneuzen, balusters
+  plat 60x12.
 - Onderaan staan de bomen op voetplaten van 250x300x20 op de constructievloer; bovenaan zitten ze vast
   aan een hoeklijn L100x100x10 langs de vloerrand, op de kanaalplaatvloer.
-- Standaard: treden R = 1500 mm, binnenstraal 400 mm, looplijn 400 mm uit de binnenzijde,
-  verdiepingshoogte 3750 mm, 18 optreden, leuninghoogte 1000 mm, vloeropbouw 330 mm
-  (bovenkant kolom op 3240 mm).
-- Standaard alleen de bovenste koker aan de kolom en geen zware tredendragers.
+- Verdiepingshoogte 3750 mm, 18 optreden, vloeropbouw 330 mm (bovenkant kolom op 3240 mm).
 
 ## Controle
 
@@ -59,29 +61,8 @@ gebruiksfuncties of een trap die uitsluitend voor ontvluchten dient.
 De grenswaarden zijn overgenomen uit samenvattingen van de tabel, niet uit de officiele tekst.
 Controleer ze op wetten.overheid.nl voordat je erop toetst.
 
-## Belasting
-
-Op het tabblad Belasting rekent de knop "Belasting berekenen" de krachten uit die de trap afgeeft aan de
-voetplaten op de vloer beneden, de hoeklijn op de kanaalplaatvloer boven en elke koppeling aan de kolom.
-De uitkomst wordt alleen bijgewerkt als je op de knop drukt; na een wijziging van de invoer staat ze als
-verouderd gemarkeerd.
-
-- Rekenmodel: lineair ruimtelijk raamwerk met de bomen, treden, kokers en kolom als staven.
-- Voetplaten en hoeklijn liggen 70 mm onder het vloerpeil en zijn scharnierend; de kokers zitten star aan
-  een plaat op de kolom en aan beide bomen.
-- Elke koppeling heeft op de kolom een plaat van 250x300, zo breed als de kolom, met links en rechts een
-  anker. De tabel geeft per koppeling de grootste trek en afschuiving per anker.
-- Verplaatsing bij volledige belasting: grootste zakking en horizontale verplaatsing, de doorbuiging van een
-  trede tussen de bomen (ligger op twee steunpunten met de werkelijke, breder wordende trede) en een
-  grafiek van de zakking per trede aan de binnenboom, midden op de trede en aan de buitenboom.
-- Bij de tabel staat een schema: een plattegrond met de krachten op de vloeren en een aanzicht van de
-  kolom met de krachten uit de koppelingen.
-- Belasting: eigen gewicht en een veranderlijke belasting in kN/m2 op alle treden, in te vullen naar de
-  gebruiksklasse. De uitkomsten zijn karakteristiek, zonder belastingfactoren.
-
 ## Beperkingen
 
-- De belastingberekening is indicatief en vervangt de berekening van de constructeur niet. Sterkte en
-  stijfheid van de onderdelen, de puntlast op een trede en de belasting op de leuning worden niet getoetst.
+- De generator rekent niet: de sterkte en stijfheid van de trap zijn door de constructeur bepaald.
 - De IFC-geometrie bestaat uit driehoeksvlakken. Het bestand is bedoeld voor coordinatie en visuele
   controle, niet als productiemodel.

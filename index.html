@@ -23,7 +23,6 @@
   --accent-ink: #ffffff;
   --ok: #17734a;
   --warn: #b3261e;          /* maatlijn-rood uit de tekening */
-  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;   /* binnenboom, midden trede, buitenboom */
   --scene-bg: #dfe5ea;
   --scene-floor: #eef1f4;
   --scene-grid: #c3ccd5;
@@ -35,14 +34,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #10151b; --panel: #161d25; --ink: #e5eaf0; --muted: #94a1ae; --line: #2a3440;
-    --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e; --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e;
     --scene-bg: #0c1116; --scene-floor: #151c24; --scene-grid: #25303b; --scene-grid-major: #3b4856;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #10151b; --panel: #161d25; --ink: #e5eaf0; --muted: #94a1ae; --line: #2a3440;
-  --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e; --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --field: #0f141a; --accent: #7ea3ff; --accent-ink: #0b1220; --ok: #4fcb88; --warn: #ff7a6e;
   --scene-bg: #0c1116; --scene-floor: #151c24; --scene-grid: #25303b; --scene-grid-major: #3b4856;
   color-scheme: dark;
 }
@@ -71,13 +70,11 @@ body {
   letter-spacing: 0.01em; margin: 0; text-wrap: balance;
 }
 .title p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
-.title button, .ghost {
+.title button {
   margin-top: 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink);
   font: 500 13px var(--font-body); padding: 6px 12px; cursor: pointer;
 }
-.title button:hover, .ghost:hover { border-color: var(--accent); }
-.ghost { margin-top: 0; justify-self: start; align-self: flex-start; }
-.ghost:disabled { opacity: 0.55; cursor: default; }
+.title button:hover { border-color: var(--accent); }
 
 .group { display: flex; flex-direction: column; gap: 12px; }
 .group > h2 {
@@ -155,97 +152,7 @@ body {
   font-family: var(--font-display); font-weight: 600; font-size: 13px;
   text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0;
 }
-.control .tabs { display: inline-flex; margin-bottom: 12px; }
 .control .seg { flex: none; }
-.qfield { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
-.qfield input {
-  width: 62px; text-align: right; padding: 3px 6px; font-family: var(--font-data); font-size: 13px;
-  color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 3px;
-}
-.qfield span { font-family: var(--font-data); font-size: 11px; color: var(--muted); }
-.control .primary {
-  border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: var(--accent-ink);
-  font: 600 13px var(--font-body); padding: 6px 14px; cursor: pointer;
-}
-.tablewrap { overflow-x: auto; }
-.tablewrap table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13px; }
-.tablewrap th b { font-family: var(--font-data); font-weight: 500; color: var(--accent); margin-right: 4px; }
-.tablewrap th, .tablewrap td { padding: 4px 10px 4px 0; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.tablewrap th:first-child { text-align: left; font-weight: 400; }
-.tablewrap thead th { font-size: 12px; font-weight: 500; color: var(--muted); vertical-align: bottom; }
-.tablewrap thead small { display: block; font-family: var(--font-data); font-size: 11px; font-weight: 400; }
-.tablewrap td { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-.tablewrap td.tot { font-weight: 500; }
-.tablewrap tr.grp th {
-  padding-top: 10px; font-family: var(--font-display); font-weight: 600; font-size: 12px;
-  text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
-}
-.tablewrap tr.sum th, .tablewrap tr.sum td { color: var(--muted); }
-#load-out { display: grid; gap: 10px; }
-#load-out.stale .disp { opacity: 0.45; }
-.disp h3 {
-  margin: 0 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 12px;
-  text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
-}
-.disp .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin: 0 0 8px; }
-.disp .stats > div { border-left: 2px solid var(--line); padding-left: 9px; min-width: 0; }
-.disp dt { font-size: 12px; color: var(--muted); }
-.disp dd { margin: 0; }
-.disp .val { font-family: var(--font-data); font-weight: 500; font-size: 18px; font-variant-numeric: tabular-nums; }
-.disp .sub { font-size: 11.5px; color: var(--muted); }
-.disp .chart { position: relative; max-width: 720px; }
-.disp svg { display: block; width: 100%; height: auto; }
-.c-grid { stroke: var(--line); stroke-width: 1; }
-.c-ax { font: 11px var(--font-data); fill: var(--muted); }
-.c-lab { font: 12px var(--font-body); fill: var(--ink); }
-.c-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.c-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
-.c-tip {
-  position: absolute; top: 6px; display: grid; gap: 2px; padding: 6px 8px; font-size: 12px;
-  background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); pointer-events: none; white-space: nowrap;
-}
-.c-tip span { display: flex; align-items: center; gap: 6px; }
-.c-tip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.c-tip em { font-style: normal; font-family: var(--font-data); margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; }
-.figs { display: flex; flex-wrap: wrap; gap: 14px 32px; }
-.figs figure { margin: 0; min-width: 0; }
-.figs figcaption {
-  font-family: var(--font-display); font-weight: 600; font-size: 12px; text-transform: uppercase;
-  letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
-}
-.figs svg { display: block; max-width: 100%; height: auto; overflow: visible; }
-.f-tread { fill: var(--line); opacity: 0.45; stroke: none; }
-.f-thin { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; fill: none; }
-.f-boom { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; fill: none; }
-.f-col { fill: var(--muted); stroke: none; }
-.f-tie { stroke: var(--muted); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.f-tie-box { fill: var(--line); stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.f-boom-box { fill: var(--ink); stroke: none; }
-.f-arrow { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.f-head { fill: var(--ink); stroke: none; }
-.f-push { fill: var(--accent); stroke: var(--panel); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.f-pull { fill: var(--panel); stroke: var(--warn); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
-.f-txt { font-family: var(--font-data); fill: var(--ink); }
-.f-txt.f-mute { fill: var(--muted); }
-.f-id { font-weight: 500; fill: var(--accent); }
-.figs figure:first-child { display: grid; grid-template-columns: 340px auto; column-gap: 20px; align-items: start; }
-.figs figure:first-child figcaption { grid-column: 1 / -1; }
-.keys { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
-.keys li { display: grid; grid-template-columns: auto auto 1fr; column-gap: 6px; align-items: center; }
-.keys b { font-family: var(--font-data); font-weight: 500; color: var(--accent); }
-.keys li span:last-child { grid-column: 2 / -1; font-family: var(--font-data); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.keys .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.keys .dot.push { background: var(--accent); }
-.keys .dot.pull { border: 2.5px solid var(--warn); }
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-left: 8px; }
-.legend .dot.push { background: var(--accent); margin-left: 0; }
-.legend .dot.pull { border: 2.5px solid var(--warn); }
-.legend .arr { margin-left: 8px; color: var(--ink); }
-.control { max-height: 66vh; overflow-y: auto; }
-#load-out.stale .tablewrap { opacity: 0.45; }
-#load-out .note { max-width: 110ch; }
 .control .seg button { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
 .control header p { margin: 0; font-size: 12px; color: var(--muted); }
 .cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 0; }
@@ -274,9 +181,8 @@ body {
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
   .viewer { height: 420px; max-height: 62vh; }
-  .control { padding-left: max(16px, env(safe-area-inset-left, 0px)); max-height: none; }
+  .control { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
   .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .figs figure:first-child { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
 
@@ -284,7 +190,7 @@ body {
   <aside class="panel" aria-label="Parameters">
     <div class="title">
       <h1>Wenteltrap generator</h1>
-      <p>Trap A: rechtsom, 270°. Treden R&nbsp;=&nbsp;1.500 volgens de omschrijving.</p>
+      <p>Trap A: rechtsom, 270°. Trede 1.200 mm, binnenstraal 400 mm.</p>
       <button type="button" id="btn-reset">Standaardwaarden herstellen</button>
     </div>
 
@@ -312,24 +218,7 @@ body {
 
     <section class="group" id="g-detail">
       <h2>Uitvoering</h2>
-      <p class="note">Vast volgens de omschrijving: handregel buis Ø42,4, balusters plat 60×12, bomen van plaat 10 mm, tredendragers van plaat 3 mm, eiken treden met één antislipstrook.</p>
-    </section>
-
-    <section class="group" id="g-zwaar">
-      <h2>Zware tredendragers</h2>
-      <p class="note">Een zware drager is de gewone tredendrager met een koker 100×100×5 eronder, van boom tot boom. Elke drager heeft links en rechts een voetplaatje tegen de boom.</p>
-      <div class="optrow">
-        <span id="lbl-heavyN">Aantal zware dragers</span>
-        <div class="seg" role="group" aria-labelledby="lbl-heavyN" data-key="heavyN">
-          <button type="button" id="heavyN-0" data-val="0">0</button>
-          <button type="button" id="heavyN-1" data-val="1">1</button>
-          <button type="button" id="heavyN-2" data-val="2">2</button>
-          <button type="button" id="heavyN-3" data-val="3">3</button>
-          <button type="button" id="heavyN-4" data-val="4">4</button>
-        </div>
-      </div>
-      <button type="button" id="btn-heavy" class="ghost">Gunstigste plekken zoeken</button>
-      <p class="note" id="heavy-status" role="status"></p>
+      <p class="note">Volgens de constructeur: bomen van strip 12×250 (breedte haaks op de helling), treden samengesteld uit staal 12 mm met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Verder handregel buis Ø42,4, knieregel buis Ø33,7, balusters plat 60×12 en één antislipstrook per trede.</p>
     </section>
 
     <section class="group" id="g-kolom">
@@ -347,7 +236,7 @@ body {
         <label><input type="checkbox" id="o-tieLow" data-key="tieLow"> Onderste koker</label>
         <label><input type="checkbox" id="o-tieHigh" data-key="tieHigh"> Bovenste koker</label>
       </div>
-      <p class="note">Koker 200×100×5, haaks uit de kolom onder de trap door tot aan de buitenboom, op een plaat van 250×300 met links en rechts een anker. Alleen de kolomvlakken die naar de trap wijzen krijgen een koker. De bovenkant ligt tegen de laagste trede op zijn weg; waar een boom hoger ligt, vult een opstand het verschil.</p>
+      <p class="note">Console koker 100×100×8, haaks uit de kolom onder de trap door tot aan de buitenboom, op een plaat van 250×200 met links en rechts een anker. Alleen de kolomvlakken die naar de trap wijzen krijgen een koker. De bovenkant ligt tegen de laagste trede op zijn weg; waar een boom hoger ligt, vult een opstand het verschil.</p>
       <p class="note" id="tie-note"></p>
     </section>
 
@@ -363,7 +252,7 @@ body {
       </div>
     </section>
 
-    <p class="note">Draaihoek en kolompositie komen uit de tekening, R&nbsp;=&nbsp;1.500 en de uitvoering uit de omschrijving. De tekening geeft R&nbsp;=&nbsp;1.800. Het aantal optreden is geschat; vul de werkelijke waarde in.</p>
+    <p class="note">Trede 1.200 mm met een binnenstraal van 400 mm (R&nbsp;=&nbsp;1.600) en de uitvoering volgens de constructeur. Draaihoek en kolompositie komen uit de tekening.</p>
   </aside>
 
   <main class="stage">
@@ -387,55 +276,17 @@ body {
       <p class="hint" id="hint">Slepen draait · scrollen of knijpen zoomt · rechtermuisknop verschuift</p>
     </div>
 
-    <section class="control" aria-label="Controle en belasting">
-      <div class="seg tabs" role="group" aria-label="Onderdeel" data-key="tab">
-        <button type="button" id="tab-btn-dims" data-val="dims">Afmetingen</button>
-        <button type="button" id="tab-btn-loads" data-val="loads">Belasting</button>
-      </div>
-      <div id="tab-dims">
-        <header>
-          <h2 id="lbl-use">Controle</h2>
-          <div class="seg" role="group" aria-labelledby="lbl-use" data-key="use">
-            <button type="button" id="use-woon" data-val="woon">Woning</button>
-            <button type="button" id="use-overig" data-val="overig">Overig</button>
-            <button type="button" id="use-vlucht" data-val="vlucht">Vluchttrap</button>
-          </div>
-          <p id="norm-note"></p>
-        </header>
-        <dl class="cells" id="cells"></dl>
-      </div>
-      <div id="tab-loads" hidden>
-        <header>
-          <h2>Belasting</h2>
-          <label class="qfield" for="q-load">Veranderlijke belasting
-            <input type="number" id="q-load" value="3" min="0" max="10" step="0.5" inputmode="decimal"> <span>kN/m²</span>
-          </label>
-          <button type="button" id="btn-loads" class="primary">Belasting berekenen</button>
-          <p id="load-status" role="status">Nog niet berekend. De uitkomst wordt alleen bijgewerkt als je op de knop drukt.</p>
-        </header>
-        <div id="load-out" hidden>
-          <section class="disp" aria-labelledby="disp-title">
-            <h3 id="disp-title">Verplaatsing bij volledige belasting</h3>
-            <dl class="stats" id="disp-stats"></dl>
-            <div class="chart" id="disp-chart"></div>
-          </section>
-          <div class="figs" id="load-figs"></div>
-          <p class="note legend"><span class="dot push"></span> drukt op het steunpunt <span class="dot pull"></span> trekt aan het steunpunt
-            <span class="arr">→</span> kracht van de trap op het steunpunt; in de plattegrond horizontaal, bij de kolom verticaal</p>
-          <div class="tablewrap">
-            <table>
-              <thead>
-                <tr><th scope="col">Steunpunt</th><th scope="col">V eigen gewicht<small>kN</small></th><th scope="col">V veranderlijk<small>kN</small></th>
-                  <th scope="col">V totaal<small>kN</small></th><th scope="col">H totaal<small>kN</small></th>
-                  <th scope="col">Axiaal koker<small>kN</small></th><th scope="col">M op plaat<small>kNm</small></th>
-                  <th scope="col">Trek per anker<small>kN</small></th><th scope="col">Afschuiving per anker<small>kN</small></th></tr>
-              </thead>
-              <tbody id="load-body"></tbody>
-            </table>
-          </div>
-          <p class="note" id="load-note"></p>
+    <section class="control" aria-label="Controle">
+      <header>
+        <h2 id="lbl-use">Controle</h2>
+        <div class="seg" role="group" aria-labelledby="lbl-use" data-key="use">
+          <button type="button" id="use-woon" data-val="woon">Woning</button>
+          <button type="button" id="use-overig" data-val="overig">Overig</button>
+          <button type="button" id="use-vlucht" data-val="vlucht">Vluchttrap</button>
         </div>
-      </div>
+        <p id="norm-note"></p>
+      </header>
+      <dl class="cells" id="cells"></dl>
     </section>
   </main>
 </div>
@@ -447,7 +298,7 @@ body {
 'use strict';
 
 const DEG = Math.PI / 180;
-const WT = 10;          // plaatdikte van de bomen (mm)
+const WT = 12;          // dikte van de bomen: strip 12 mm (mm)
 const PLATE = 16;       // plaat boven de kolom (mm)
 const HOEK = 12;        // hoeklijn onder de vloer (mm)
 const HEA = { h: 152, b: 160, tw: 6, tf: 9 }; // HEA160
@@ -455,34 +306,28 @@ const SUP_DROP = 70;     // voetplaten en hoeklijn liggen 70 mm onder het vloerp
 const BASE_T = 20;       // dikte voetplaat onder een boom (mm)
 const FOOT = { w: 250, l: 300, back: 60 }; // voetplaat: breedte haaks op de boom, lengte langs de boom, deel achter het eind
 const TOPL = { a: 100, t: 10 };            // hoeklijn bovenaan: L100x100x10
-// Koppeling: koker 200x100 (200 hoog), haaks uit een kolomvlak naar de binnenboom
-const TIE = { h: 200, b: 100 };
+// Console: koker 100x100x8, haaks uit een kolomvlak onder de trap door tot aan de buitenboom
+const TIE = { h: 100, b: 100, w: 8 };
 // Plaat van een koppeling op de kolom: zo breed als de kolom, met links en rechts een anker op halve hoogte
-const CP = { w: 250, h: 300, t: 12, a: 90 }; // a: halve hartafstand van de ankers
-const CARRIER = 3;      // plaatdikte van de tredendragers (mm)
+const CP = { w: 250, h: 200, t: 12, a: 90 }; // a: halve hartafstand van de ankers
+const TREAD = { t: 12, wIn: 150, wOut: 250 }; // trede samengesteld uit staal 12 mm; breedte haaks op de neus bij de binnen- en de buitenboom
+const KNEE = 33.7;      // knieregel, buis (mm)
 const TUBE = 42.4;      // handregel, buis (mm)
-const STATE_V = 8;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
+const STATE_V = 9;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
 const STEP = 2.5 * DEG; // facetgrootte van gebogen vlakken
 
 // Parameters in mm en graden.
 const P = {
-  rOut: 1500, rIn: 400, H: 3750, N: 18, sweep: 270, start: 0,
+  rOut: 1600, rIn: 400, H: 3750, N: 18, sweep: 270, start: 0,
   dir: 1, core: 'wang',
-  loop: 400, t: 40, rail: 1000, boomOut: 300, boomIn: 300,
+  loop: 400, t: 40, rail: 1000, knee: 500, boomOut: 250, boomIn: 250,
   risers: false, landing: true, floorGlass: false, railOut: true, railIn: true, showLoop: true,
   column: true, ties: true, tieLow: false, tieHigh: true, colX: 171, colY: 158, floorT: 330,
-  heavyN: 0, heavy1: 1, heavy2: 5, heavy3: 13, heavy4: 14,
   use: 'vlucht',
 };
 const DEFAULTS = { ...P };
 
-// Treden met een zware tredendrager: de eerste heavyN ingevulde tredenummers
-function heavySet(d) {
-  const set = new Set();
-  for (let i = 1; i <= P.heavyN; i++) set.add(Math.min(d.nT, Math.max(1, Math.round(P['heavy' + i]))));
-  return set;
-}
-let view = '3d', tab = 'dims';
+let view = '3d';
 
 // Grenswaarden uit Bbl tabel 4.26 (nieuwbouw), in mm. Breedte, afstand van de klimlijn tot de zijkant
 // en de maximale traphoogte zijn in alle kolommen gelijk.
@@ -501,17 +346,14 @@ const FIELDS = [
   { k: 'N',     g: 'g-maat',   label: 'Aantal optreden',            unit: 'st', min: 3,   max: 60,   step: 1 },
   { k: 'sweep', g: 'g-maat',   label: 'Draaihoek',                  unit: '°',  min: 30,  max: 900,  step: 5 },
   { k: 'start', g: 'g-maat',   label: 'Starthoek (0° = boven)',     unit: '°',  min: 0,   max: 355,  step: 5 },
-  { k: 't',     g: 'g-detail', label: 'Tredendikte',                unit: 'mm', min: 20,  max: 200,  step: 1 },
-  { k: 'boomOut', g: 'g-detail', label: 'Hoogte buitenboom',        unit: 'mm', min: 150, max: 600,  step: 10 },
-  { k: 'boomIn',  g: 'g-detail', label: 'Hoogte binnenboom',        unit: 'mm', min: 150, max: 600,  step: 10 },
+  { k: 't',     g: 'g-detail', label: 'Hoogte trede (staal)',       unit: 'mm', min: 20,  max: 200,  step: 1 },
+  { k: 'boomOut', g: 'g-detail', label: 'Breedte strip buitenboom', unit: 'mm', min: 150, max: 600,  step: 10 },
+  { k: 'boomIn',  g: 'g-detail', label: 'Breedte strip binnenboom', unit: 'mm', min: 150, max: 600,  step: 10 },
   { k: 'rail',  g: 'g-detail', label: 'Leuninghoogte',              unit: 'mm', min: 800, max: 1200, step: 10 },
+  { k: 'knee',  g: 'g-detail', label: 'Hoogte knieregel',           unit: 'mm', min: 200, max: 900,  step: 10 },
   { k: 'colX',  g: 'g-kolom',  label: 'Hart kolom tot hart trap, langs vloerrand', unit: 'mm', min: 125, max: 1000, step: 1 },
   { k: 'colY',  g: 'g-kolom',  label: 'Hart kolom tot hart trap, haaks op vloerrand', unit: 'mm', min: 125, max: 1000, step: 1 },
   { k: 'floorT', g: 'g-kolom', label: 'Dikte vloeropbouw',          unit: 'mm', min: 100, max: 600,  step: 10 },
-  { k: 'heavy1', g: 'g-zwaar', label: 'Zware drager 1 bij trede',     unit: 'nr', min: 1,   max: 18,   step: 1 },
-  { k: 'heavy2', g: 'g-zwaar', label: 'Zware drager 2 bij trede',     unit: 'nr', min: 1,   max: 18,   step: 1 },
-  { k: 'heavy3', g: 'g-zwaar', label: 'Zware drager 3 bij trede',     unit: 'nr', min: 1,   max: 18,   step: 1 },
-  { k: 'heavy4', g: 'g-zwaar', label: 'Zware drager 4 bij trede',     unit: 'nr', min: 1,   max: 18,   step: 1 },
 ];
 
 /* ------------------------------------------------------------------ afgeleide maten */
@@ -566,19 +408,12 @@ function buildFields() {
       P[f.k] = v; syncInputs(); schedule();
     });
   }
-  $('g-zwaar').append($('btn-heavy'), $('heavy-status'));
   document.querySelectorAll('.seg').forEach(seg => {
     seg.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       const key = seg.dataset.key;
       if (key === 'view') { setView(b.dataset.val); return; }
-      if (key === 'tab') {
-        tab = b.dataset.val;
-        $('tab-dims').hidden = tab !== 'dims'; $('tab-loads').hidden = tab !== 'loads';
-        syncInputs(); return;
-      }
-      P[key] = key === 'dir' || key === 'heavyN' ? +b.dataset.val : b.dataset.val;
-      if (key === 'heavyN' && P.heavyN > 0 && P.core !== 'spil') { syncInputs(); update(); findHeavy(); return; }
+      P[key] = key === 'dir' ? +b.dataset.val : b.dataset.val;
       syncInputs(); schedule();
     });
   });
@@ -594,7 +429,7 @@ function syncInputs() {
     $('r-' + f.k).value = P[f.k];
   }
   document.querySelectorAll('.seg').forEach(seg => {
-    const key = seg.dataset.key, cur = key === 'view' ? view : key === 'tab' ? tab : String(P[key]);
+    const key = seg.dataset.key, cur = key === 'view' ? view : String(P[key]);
     seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === cur)));
   });
   document.querySelectorAll('.checks-list input').forEach(c => { c.checked = !!P[c.dataset.key]; });
@@ -811,9 +646,13 @@ function part(cls, name, ptype, objType, inStair = true) {
 }
 const nr = i => String(i).padStart(2, '0');
 
-// Boven- en onderrand van een boom als functie van de hoek. De plaathoogte ligt gecentreerd om trede plus
-// optrede; onderaan loopt de boom door tot op de voetplaat onder de dekvloer, bovenaan tot het vloerpeil.
-function boomLines(d, hgt) {
+// Boven- en onderrand van een boom (strip met breedte 'width' haaks op de helling, hart op straal r) als
+// functie van de hoek. Verticaal gemeten is de strip breder, met 1 / cos van de hellingshoek. De strip ligt
+// gecentreerd om trede plus optrede; onderaan loopt hij door tot op de voetplaat onder de dekvloer, bovenaan
+// tot het vloerpeil.
+const boomVert = (d, width, r) => width / Math.cos(Math.atan2(d.h, r * d.dA));
+function boomLines(d, width, r) {
+  const hgt = boomVert(d, width, r);
   const off = (hgt - d.h - d.t) / 2;
   return {
     top: f => Math.min(d.H, d.yN(f) + off),
@@ -841,14 +680,14 @@ const tiePoint = (t, s) => [t.c[0] + t.n[0] * s, t.c[1] + t.n[1] * s];
 // loopt door de binnenboom heen tot aan de buitenboom. Omdat hij horizontaal ligt en de trap erboven
 // oploopt, ligt zijn bovenkant tegen de laagste tredenonderkant op zijn weg; waar een boom hoger ligt,
 // vult een opstand het verschil. Geeft alle vlakken die onder de trap uitkomen, met ok en zo nodig de reden.
-function tieCandidates(d, heavy = heavySet(d)) {
+function tieCandidates(d) {
   if (!P.column || !P.ties || d.spil) return [];
-  const bIn = boomLines(d, P.boomIn), bOut = boomLines(d, P.boomOut);
+  const bIn = boomLines(d, P.boomIn, d.rIn - WT / 2), bOut = boomLines(d, P.boomOut, d.rOut + WT / 2);
   const B = makeBuilder(d), u = B.radial(d.sweep), t = B.tangent(d.sweep);
   const c = u.clone().multiplyScalar(P.colX).add(t.clone().multiplyScalar(P.colY));
   const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;   // hart van de binnen- en de buitenboom
-  // Onderkant van trede i: de gezette randen van de tredendrager, of de koker van een zware drager
-  const under = i => i * d.h - d.t - (heavy.has(i) ? CARRIER + 100 : 28);
+  // Onderkant van trede i: de onderkant van de stalen trede
+  const under = i => i * d.h - d.t;
   const out = [];
   for (const nv of [u.clone().negate(), t.clone().negate(), u.clone(), t.clone()]) {
     const tie = { c: [c.x, c.z], n: [nv.x, nv.z], s: [nv.z, -nv.x] };
@@ -893,8 +732,53 @@ function tieCandidates(d, heavy = heavySet(d)) {
 }
 
 // De gekozen koppelingen die passen, genummerd van onder naar boven
-function tieLayout(d, heavy) {
-  return tieCandidates(d, heavy).filter(t => t.ok && (t.low ? P.tieLow : P.tieHigh)).map((t, k) => ({ ...t, i: k + 1 }));
+function tieLayout(d) {
+  return tieCandidates(d).filter(t => t.ok && (t.low ? P.tieLow : P.tieHigh)).map((t, k) => ({ ...t, i: k + 1 }));
+}
+
+// Plattegrond van trede i: de voorkant ligt op de radiaal van de tredeneus, de achterkant is recht en de
+// breedte haaks op de voorkant loopt van TREAD.wIn bij de binnenboom tot TREAD.wOut bij de buitenboom; de
+// zijkanten volgen de bomen. outline is de omtrek, back de achterplaat (12 mm), beide als [x, z].
+function treadPlan(d, B, i) {
+  const f0 = (i - 1) * d.dA;
+  const aIn = Math.asin(Math.min(0.95, TREAD.wIn / d.rIn)), aOut = Math.asin(Math.min(0.95, TREAD.wOut / d.rOut));
+  const xz = (r, f) => { const q = B.pt(r, f, 0); return [q.x, q.z]; };
+  const arc = (r, fa, fb) => {
+    const n = Math.max(2, Math.ceil(Math.abs(fb - fa) / STEP)), out = [];
+    for (let k = 0; k <= n; k++) out.push(xz(r, fa + (fb - fa) * k / n));
+    return out;
+  };
+  const outline = [...arc(d.rOut, f0, f0 + aOut), ...arc(d.rIn, f0 + aIn, f0)];
+  const bo = xz(d.rOut, f0 + aOut), bi = xz(d.rIn, f0 + aIn);
+  // Achterplaat: 12 mm naar voren vanaf de achterkant
+  const ex = bi[0] - bo[0], ez = bi[1] - bo[1], L = Math.hypot(ex, ez);
+  let nx = -ez / L, nz = ex / L;
+  const fi = xz((d.rIn + d.rOut) / 2, f0);
+  if ((fi[0] - bo[0]) * nx + (fi[1] - bo[1]) * nz < 0) { nx = -nx; nz = -nz; }
+  const back = [bo, bi, [bi[0] + nx * TREAD.t, bi[1] + nz * TREAD.t], [bo[0] + nx * TREAD.t, bo[1] + nz * TREAD.t]];
+  return { f0, aIn, aOut, outline, back, bi, bo };
+}
+
+// Prisma uit een veelhoek in de plattegrond ([x, z]-punten), van hoogte y0 tot y1
+function prismGeom(pts, y0, y1) {
+  const v = [], contour = pts.map(([x, z]) => new THREE.Vector2(x, z)), n = pts.length;
+  const P3 = (k, y) => new THREE.Vector3(pts[k][0], y, pts[k][1]);
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(contour, [])) {
+    for (const [y, dir] of [[y1, UP], [y0, DOWN]]) {
+      const A = P3(a, y), Bv = P3(b, y), C = P3(c, y);
+      _n.subVectors(Bv, A).cross(_m.subVectors(C, A));
+      for (const q of (_n.dot(dir) < 0 ? [A, C, Bv] : [A, Bv, C])) v.push(q.x, q.y, q.z);
+    }
+  }
+  const cx = pts.reduce((s, p) => s + p[0], 0) / n, cz = pts.reduce((s, p) => s + p[1], 0) / n;
+  for (let k = 0; k < n; k++) {
+    const k2 = (k + 1) % n, mx = (pts[k][0] + pts[k2][0]) / 2 - cx, mz = (pts[k][1] + pts[k2][1]) / 2 - cz;
+    quad(v, P3(k, y0), P3(k2, y0), P3(k2, y1), P3(k, y1), new THREE.Vector3(mx, 0, mz));
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.computeVertexNormals();
+  return g;
 }
 
 function add(geom, mat, shadow = true) {
@@ -918,7 +802,7 @@ function buildModel(d) {
     return m;
   };
 
-  // Treden: eiken op een tredendrager van 3 mm plaat met gezette voor- en achterrand
+  // Treden: samengesteld uit staal 12 mm, met een bovenplaat en een voor- en achterplaat
   const ties = tieLayout(d);
   // Raakt een onderdeel bij straal r en hoek f (halve breedte halfW, onderkant yBot) een koppeling?
   const onTie = (r, f, halfW, yBot) => ties.some(t => {
@@ -927,28 +811,25 @@ function buildModel(d) {
     const g = angleOf(d, ...tiePoint(t, sr));
     return Math.abs(g - f) * r < halfW + TIE.b / 2 && t.y + TIE.h / 2 > yBot;
   });
-  const stripIn = Math.max(d.rIn + 40, 70 / d.dA); // antislip begint waar de trede breed genoeg is
-  const heavy = heavySet(d);
   for (let i = 1; i <= d.nT; i++) {
     const f0 = (i - 1) * d.dA, f1 = i * d.dA, top = i * d.h, under = top - d.t;
+    const tp = treadPlan(d, B, i);
     part('IfcMember', 'Trede ' + nr(i), 'USERDEFINED', 'Trede');
-    add(B.sector(d.rIn, d.rOut, f0, f1, () => under, () => top), mats.wood);
-    part('IfcPlate', 'Tredendrager ' + nr(i), 'SHEET');
-    add(B.sector(d.rIn, d.rOut, f0, f1, () => under - CARRIER, () => under), mats.steel);
-    slat(f0, d.rIn, d.rOut, under - 28, under - CARRIER, 0, CARRIER, mats.steel);
-    if (i < d.nT) slat(f1, d.rIn, d.rOut, under - 28, under - CARRIER, -CARRIER, 0, mats.steel);
-    // Voetplaatje links en rechts tegen de bomen. Een zware drager heeft een koker 100x100 eronder en
-    // grotere plaatjes.
-    const fm = (f0 + f1) / 2, big = heavy.has(i), pw = big ? 65 : 40, ph = big ? 120 : 60, pt = big ? 10 : 8;
-    // Waar een koppeling onder de trede door loopt, draagt de koker en vervalt het voetplaatje
-    if (!onTie(d.rIn + pt / 2, fm, pw, under - CARRIER - ph)) slat(fm, d.rIn, d.rIn + pt, under - CARRIER - ph, under - CARRIER, -pw, pw, mats.steel);
-    if (!onTie(d.rOut - pt / 2, fm, pw, under - CARRIER - ph)) slat(fm, d.rOut - pt, d.rOut, under - CARRIER - ph, under - CARRIER, -pw, pw, mats.steel);
-    if (big) slat(fm, d.rIn + pt, d.rOut - pt, under - CARRIER - 100, under - CARRIER, -50, 50, mats.steel);
+    add(prismGeom(tp.outline, top - TREAD.t, top), mats.steel);                 // bovenplaat
+    if (d.t > TREAD.t + 1) {
+      slat(f0, d.rIn, d.rOut, under, top - TREAD.t, 0, TREAD.t, mats.steel);    // voorplaat onder de neus
+      add(prismGeom(tp.back, under, top - TREAD.t), mats.steel);               // achterplaat
+    }
+    // Voetplaatje links en rechts tegen de bomen, midden onder de trede
+    const pw = 40, ph = 60, pt = 8, fiIn = f0 + tp.aIn / 2, fiOut = f0 + tp.aOut / 2;
+    // Waar een console onder de trede door loopt, draagt de koker en vervalt het voetplaatje
+    if (!onTie(d.rIn + pt / 2, fiIn, pw, under - ph)) slat(fiIn, d.rIn, d.rIn + pt, under - ph, under, -pw, pw, mats.steel);
+    if (!onTie(d.rOut - pt / 2, fiOut, pw, under - ph)) slat(fiOut, d.rOut - pt, d.rOut, under - ph, under, -pw, pw, mats.steel);
     // Antislip: één strook zwart rubber achter de neus
     part('IfcCovering', 'Antislip ' + nr(i), 'USERDEFINED', 'Antislipstrook');
-    if (stripIn < d.rOut - 40) slat(f0, stripIn, d.rOut - 40, top - 2, top + 2, 30, 50, mats.rubber);
+    slat(f0, d.rIn + 40, d.rOut - 40, top - 2, top + 2, 30, 50, mats.rubber);
     part('IfcMember', 'Stootbord ' + nr(i), 'USERDEFINED', 'Stootbord');
-    if (P.risers && d.h - d.t > 5) slat(f0, d.rIn, d.rOut, (i - 1) * d.h, under - CARRIER, CARRIER, CARRIER + 15, mats.wood);
+    if (P.risers && d.h - d.t > 5) slat(f0, d.rIn, d.rOut, (i - 1) * d.h, under, TREAD.t, TREAD.t + 12, mats.steel);
     part(null);
     if (P.showLoop) {
       add(B.sector(d.rl - 7, d.rl + 7, f0, f1, () => top + 3, () => top + 5), mats.loop, false);
@@ -966,7 +847,7 @@ function buildModel(d) {
 
   // Bomen van gewalste plaat: de plaathoogte ligt gecentreerd om trede plus optrede,
   // afgesneden op de vloer en op de verdieping
-  const bOut = boomLines(d, P.boomOut), bIn = boomLines(d, P.boomIn);
+  const bOut = boomLines(d, P.boomOut, d.rOut + WT / 2), bIn = boomLines(d, P.boomIn, d.rIn - WT / 2);
   part('IfcMember', 'Buitenboom', 'STRINGER');
   // Bovenaan eindigen de bomen tegen het staande been van de hoeklijn
   add(B.sector(d.rOut, d.rOut + WT, 0, d.sweep - TOPL.t / (d.rOut + WT / 2), bOut.bot, bOut.top), mats.steel);
@@ -1031,6 +912,11 @@ function buildModel(d) {
     for (let j = 0; j <= n; j++) { const f = d.sweep * j / n; pts.push(B.pt(r, f, yRail(f))); }
     part('IfcRailing', 'Handregel ' + side, 'HANDRAIL');
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 3, TUBE / 2, 12), mats.steel);
+    // Knieregel: buis evenwijdig aan de handregel, op P.knee boven de lijn door de tredeneuzen
+    const kp = [];
+    for (let j = 0; j <= n; j++) { const f = d.sweep * j / n; kp.push(B.pt(r, f, d.yN(f) + P.knee)); }
+    part('IfcRailing', 'Knieregel ' + side, 'GUARDRAIL');
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kp), n * 3, KNEE / 2, 12), mats.steel);
     const e = 45 / r; // eindbalusters net binnen het einde van de boom
     for (let k = 0; k <= d.nT; k++) {
       const f = Math.min(d.sweep - e, Math.max(e, k * d.dA));
@@ -1149,633 +1035,89 @@ function tieInfo(d) {
     : 'Geen enkel kolomvlak wijst onder de trap. Verplaats de kolom om de trap te kunnen koppelen.';
 }
 
-// Een zware drager hoort bij een bestaande trede; alleen de gekozen dragers zijn zichtbaar.
-function limitHeavy() {
-  const nT = derive().nT;
-  for (let i = 1; i <= 4; i++) {
-    const k = 'heavy' + i, f = FIELDS.find(x => x.k === k), num = $('p-' + k), rng = $('r-' + k);
-    f.max = nT; num.max = rng.max = nT;
-    if (P[k] > nT) P[k] = nT;
-    rng.value = P[k];
-    if (document.activeElement !== num) num.value = P[k];
-    $('row-' + k).hidden = i > P.heavyN;
-  }
-  $('btn-heavy').hidden = P.heavyN === 0 || P.core === 'spil';
-  // De melding van de zoekfunctie geldt alleen zolang de gevonden plekken nog zijn ingevuld
-  if (!$('btn-heavy').disabled && heavyFound !== heavyKey()) $('heavy-status').textContent = '';
-}
-
 function update() {
   queued = false;
   limitLoop();
-  limitHeavy();
   const d = derive();
   tieInfo(d);
   $('col-note').textContent = `Bovenkant kolom op ${nl(d.colTop)} mm. Daarboven: plaat ${PLATE}, HEA160 liggend (${HEA.h}), hoeklijn ${HOEK} en de vloeropbouw.`;
   renderChecks(d);
-  flagLoads();
   if (renderer) { buildModel(d); render(); }
 }
 function schedule() { if (!queued) { queued = true; requestAnimationFrame(update); } }
 
-/* ------------------------------------------------------------------ belasting */
-const STEEL = { E: 210000, G: 80770, g: 78.5e-6 };  // N/mm2, N/mm2, N/mm3
-const OAK = { E: 11000, G: 700, g: 7.5e-6 };
-const RAIL_W = 0.025;                               // handregel buis 42,4 x 2,6: N per mm
-const BOX_SEC = { A: 1900, I: 2.866e6, J: 4.29e6 };              // koker 100x100x5, zware tredendrager
-const TIE_SEC = { A: 2900, Iv: 1.52e7, Ih: 5.12e6, J: 1.18e7 };  // koker 200x100x5, koppeling (200 hoog)
-const COL_SEC = { A: 9600, I: 9.23e7, J: 1.38e8 };  // koker 250x250x10
-
-// Lineair ruimtelijk raamwerk. Elke knoop heeft zes vrijheidsgraden (ux, uy, uz, rx, ry, rz); elke staaf
-// draagt normaalkracht, buiging om twee assen en wringing. 'ref' wijst de lokale z-as van de doorsnede aan.
-// Geeft per belastinggeval de verplaatsingen, de oplegreacties en de staafkrachten.
-function frameSolve(nodes, els, fixed, loads) {
-  const n = nodes.length * 6, K = new Float64Array(n * n);
-  for (const el of els) {
-    const a = nodes[el.i], b = nodes[el.j];
-    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz);
-    const ex = [dx / L, dy / L, dz / L];
-    const dot = el.ref[0] * ex[0] + el.ref[1] * ex[1] + el.ref[2] * ex[2];
-    let ez = [el.ref[0] - dot * ex[0], el.ref[1] - dot * ex[1], el.ref[2] - dot * ex[2]];
-    const lz = Math.hypot(ez[0], ez[1], ez[2]);
-    ez = [ez[0] / lz, ez[1] / lz, ez[2] / lz];
-    const ey = [ez[1] * ex[2] - ez[2] * ex[1], ez[2] * ex[0] - ez[0] * ex[2], ez[0] * ex[1] - ez[1] * ex[0]];
-    const R = [ex, ey, ez];
-    const k = new Float64Array(144), set = (r, c, v) => { k[r * 12 + c] = v; k[c * 12 + r] = v; };
-    const EA = el.E * el.A / L, GJ = el.G * el.J / L;
-    set(0, 0, EA); set(0, 6, -EA); set(6, 6, EA);
-    set(3, 3, GJ); set(3, 9, -GJ); set(9, 9, GJ);
-    let EI = el.E * el.Iz, b3 = 12 * EI / L ** 3, c2 = 6 * EI / L ** 2, d4 = 4 * EI / L, e2 = 2 * EI / L;
-    set(1, 1, b3); set(1, 5, c2); set(1, 7, -b3); set(1, 11, c2); set(5, 5, d4);
-    set(5, 7, -c2); set(5, 11, e2); set(7, 7, b3); set(7, 11, -c2); set(11, 11, d4);
-    EI = el.E * el.Iy; b3 = 12 * EI / L ** 3; c2 = 6 * EI / L ** 2; d4 = 4 * EI / L; e2 = 2 * EI / L;
-    set(2, 2, b3); set(2, 4, -c2); set(2, 8, -b3); set(2, 10, -c2); set(4, 4, d4);
-    set(4, 8, c2); set(4, 10, e2); set(8, 8, b3); set(8, 10, c2); set(10, 10, d4);
-    // Naar het globale assenstelsel: per blok van 3x3 is kg = R' k R
-    const kg = new Float64Array(144);
-    for (let p = 0; p < 4; p++) for (let q = 0; q < 4; q++) {
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-        let v = 0;
-        for (let m = 0; m < 3; m++) for (let o = 0; o < 3; o++) v += R[m][r] * k[(3 * p + m) * 12 + 3 * q + o] * R[o][c];
-        kg[(3 * p + r) * 12 + 3 * q + c] = v;
-      }
-    }
-    el.kg = kg;
-    el.dof = [];
-    for (let m = 0; m < 6; m++) el.dof.push(el.i * 6 + m);
-    for (let m = 0; m < 6; m++) el.dof.push(el.j * 6 + m);
-    for (let r = 0; r < 12; r++) for (let c = 0; c < 12; c++) K[el.dof[r] * n + el.dof[c]] += kg[r * 12 + c];
-  }
-
-  const free = [];
-  for (let i = 0; i < n; i++) if (!fixed.has(i)) free.push(i);
-  const nf = free.length, m = loads.length;
-  const A = new Float64Array(nf * nf), Bm = new Float64Array(nf * m);
-  for (let r = 0; r < nf; r++) {
-    for (let c = 0; c < nf; c++) A[r * nf + c] = K[free[r] * n + free[c]];
-    for (let q = 0; q < m; q++) Bm[r * m + q] = loads[q][free[r]];
-  }
-  // Gauss-eliminatie met rijverwisseling
-  for (let c = 0; c < nf; c++) {
-    let piv = c, max = Math.abs(A[c * nf + c]);
-    for (let r = c + 1; r < nf; r++) { const v = Math.abs(A[r * nf + c]); if (v > max) { max = v; piv = r; } }
-    if (max < 1e-9) throw new Error('Het model is niet stabiel ondersteund.');
-    if (piv !== c) {
-      for (let q = c; q < nf; q++) { const t = A[c * nf + q]; A[c * nf + q] = A[piv * nf + q]; A[piv * nf + q] = t; }
-      for (let q = 0; q < m; q++) { const t = Bm[c * m + q]; Bm[c * m + q] = Bm[piv * m + q]; Bm[piv * m + q] = t; }
-    }
-    const d = A[c * nf + c];
-    for (let r = c + 1; r < nf; r++) {
-      const f = A[r * nf + c] / d;
-      if (f === 0) continue;
-      for (let q = c; q < nf; q++) A[r * nf + q] -= f * A[c * nf + q];
-      for (let q = 0; q < m; q++) Bm[r * m + q] -= f * Bm[c * m + q];
-    }
-  }
-  const U = [], Rx = [];
-  for (let q = 0; q < m; q++) {
-    const u = new Float64Array(n);
-    for (let r = nf - 1; r >= 0; r--) {
-      let v = Bm[r * m + q];
-      for (let c = r + 1; c < nf; c++) v -= A[r * nf + c] * u[free[c]];
-      u[free[r]] = v / A[r * nf + r];
-    }
-    const react = new Float64Array(n);
-    for (const i of fixed) {
-      let v = -loads[q][i];
-      for (let c = 0; c < n; c++) v += K[i * n + c] * u[c];
-      react[i] = v;
-    }
-    U.push(u); Rx.push(react);
-  }
-  // Kracht die de knoop aan het begin van een staaf op die staaf uitoefent, globaal: [Fx, Fy, Fz, Mx, My, Mz]
-  const endForce = (el, q) => {
-    const out = [0, 0, 0, 0, 0, 0];
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 12; c++) out[r] += el.kg[r * 12 + c] * U[q][el.dof[c]];
-    return out;
-  };
-  return { U, R: Rx, endForce };
-}
-
-// Bouwt het rekenmodel van de trap en geeft de reacties op de vloeren en de koppelingen.
-// q = veranderlijke belasting in kN/m2. Alle uitkomsten zijn karakteristiek, zonder belastingfactoren.
-function computeLoads(q, heavyTreads) {
+/* ------------------------------------------------------------------ draadmodel */
+// Systeemlijnen van de trap voor het draadmodel (IFC-analysemodel en DXF): knopen in mm (three.js-assen),
+// staven met naam en profiel, en de steunpunten. Er wordt niets doorgerekend.
+function buildFrame() {
   const d = derive();
   if (d.spil) return null;
-  const heavy = heavyTreads ? new Set(heavyTreads) : heavySet(d);
   const B = makeBuilder(d);
-  const nodes = [], els = [], fixed = new Set(), FG = [], FQ = [];
-  const raw = (x, y, z) => { nodes.push([x, y, z]); FG.push(0); FQ.push(0); return nodes.length - 1; };
+  const nodes = [], els = [];
+  const raw = (x, y, z) => { nodes.push([x, y, z]); return nodes.length - 1; };
   const node = (r, f, y) => { const p = B.pt(r, f, y); return raw(p.x, p.y, p.z); };
-  const pin = i => { fixed.add(i * 6); fixed.add(i * 6 + 1); fixed.add(i * 6 + 2); };
-  const steel = sec => ({ E: STEEL.E, G: STEEL.G, ...sec });
-  const ties = tieLayout(d, heavy);
+  const ties = tieLayout(d);
+  const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;
+  const plans = [];
+  for (let i = 1; i <= d.nT; i++) plans.push(treadPlan(d, B, i));
+  // Hart van een trede op de bomen: midden tussen voor- en achterkant
+  const tIn = p => p.f0 + Math.asin(Math.min(0.95, TREAD.wIn / 2 / rI));
+  const tOut = p => p.f0 + Math.asin(Math.min(0.95, TREAD.wOut / 2 / rO));
 
-  // Een boom: plaat op zijn kant langs de schroeflijn. De doorsnede haaks op de boom is de verticale
-  // hoogte maal de cosinus van de hellingshoek.
-  const stringer = (r, hgt, extra, rail, name) => {
-    const bm = boomLines(d, hgt);
-    const dep = hgt * Math.cos(Math.atan2(d.h, r * d.dA));
-    const sec = steel({ A: dep * WT, Iz: WT * dep ** 3 / 12, Iy: dep * WT ** 3 / 12, J: dep * WT ** 3 / 3 });
+  // Een boom: strip langs de schroeflijn, met knopen per halve trede, bij de treden en bij de consoles
+  const stringer = (r, width, extra, name) => {
+    const bm = boomLines(d, width, r);
     const fs = [];
     for (let j = 0; j <= 2 * d.nT; j++) fs.push(j * d.dA / 2);
-    for (const f of extra) if (fs.every(g => Math.abs(g - f) > 1e-3)) fs.push(f);
+    for (const f of extra) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) > 1e-3)) fs.push(f);
     fs.sort((a, b) => a - b);
     const last = fs.length - 1;
     const ids = fs.map((f, k) => node(r, f, k === 0 ? -SUP_DROP : k === last ? d.H - SUP_DROP : (bm.bot(f) + bm.top(f)) / 2));
-    const lens = [];
-    for (let k = 0; k < last; k++) {
-      const a = nodes[ids[k]], b = nodes[ids[k + 1]], u = B.radial((fs[k] + fs[k + 1]) / 2);
-      els.push({ i: ids[k], j: ids[k + 1], ...sec, ref: [u.x, u.y, u.z], name, prof: { name: `PL${Math.round(dep)}x${WT}`, x: WT, y: dep, note: `boom ${hgt} mm verticaal gemeten` } });
-      lens.push(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
-    }
-    const len = lens.reduce((a, b) => a + b, 0);
-    const railW = rail ? RAIL_W * len + (d.nT + 1) * 60 * 12 * (d.rail + 100) * STEEL.g : 0;
-    const w = sec.A * STEEL.g + railW / len;   // N per mm boom
-    lens.forEach((L, k) => { FG[ids[k]] += w * L / 2; FG[ids[k + 1]] += w * L / 2; });
-    pin(ids[0]); pin(ids[last]);
+    const prof = { name: `Strip ${WT}x${width}`, x: WT, y: width, note: 'breedte haaks op de helling' };
+    for (let k = 0; k < last; k++) els.push({ i: ids[k], j: ids[k + 1], name, prof });
     const at = f => ids[fs.reduce((best, g, k) => (Math.abs(g - f) < Math.abs(fs[best] - f) ? k : best), 0)];
-    return { ids, at, depth: dep };
+    return { ids, at };
   };
-  const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;
-  const inner = stringer(rI, P.boomIn, ties.map(t => t.fIn), P.railIn, 'Binnenboom');
-  const outer = stringer(rO, P.boomOut, ties.map(t => t.fOut), P.railOut, 'Buitenboom');
+  const inner = stringer(rI, P.boomIn, [...ties.map(t => t.fIn), ...plans.map(tIn)], 'Binnenboom');
+  const outer = stringer(rO, P.boomOut, [...ties.map(t => t.fOut), ...plans.map(tOut)], 'Buitenboom');
 
-  // Treden: eiken op de stalen tredendrager, als staaf tussen de bomen. Het gewicht en de veranderlijke
-  // belasting gaan naar de twee bomen volgens de ligging van het zwaartepunt van de trede.
-  const bw = (d.rIn + d.rOut) / 2 * d.dA, A1 = bw * CARRIER, A2 = 2 * CARRIER * 25;
-  const yc = (A1 * 1.5 + A2 * 15.5) / (A1 + A2);
-  const Icar = bw * CARRIER ** 3 / 12 + A1 * (yc - 1.5) ** 2 + 2 * CARRIER * 25 ** 3 / 12 + A2 * (yc - 15.5) ** 2;
-  const tread = {
-    E: STEEL.E, G: STEEL.G,
-    A: A1 + A2 + OAK.E / STEEL.E * bw * d.t,
-    Iy: Icar + OAK.E / STEEL.E * bw * d.t ** 3 / 12,               // buiging verticaal
-    Iz: CARRIER * bw ** 3 / 12 + OAK.E / STEEL.E * d.t * bw ** 3 / 12, // buiging horizontaal
-    J: (bw + 50) * CARRIER ** 3 / 3 + OAK.G / STEEL.G * 0.29 * bw * d.t ** 3,
-    ref: [0, 1, 0],
-  };
-  // Zware drager: dezelfde trede met een koker 100x100x5 eronder
-  const treadHeavy = { ...tread, A: tread.A + BOX_SEC.A, Iy: tread.Iy + BOX_SEC.I, Iz: tread.Iz + BOX_SEC.I, J: tread.J + BOX_SEC.J };
-  const wK = BOX_SEC.A * (d.rOut - d.rIn) * STEEL.g;
-  const area = 0.5 * (d.rOut ** 2 - d.rIn ** 2) * d.dA;
-  const rc = 2 / 3 * (d.rOut ** 3 - d.rIn ** 3) / (d.rOut ** 2 - d.rIn ** 2);
-  const share = (rc - rI) / (rO - rI);
-  const wG = area * (d.t * OAK.g + CARRIER * STEEL.g) + 2 * (d.rOut - d.rIn) * 25 * CARRIER * STEEL.g;
-  const wQ = area * q * 1e-3;
-  const treadNodes = [];
-  for (let i = 1; i <= d.nT; i++) {
-    const f = (i - 0.5) * d.dA, ni = inner.at(f), no = outer.at(f);
-    const big = heavy.has(i);
-    treadNodes.push([ni, no, big]);
-    els.push({ i: ni, j: no, ...(big ? treadHeavy : tread), name: 'Trede ' + nr(i),
-      prof: { name: `Trede eiken ${d.t} op drager ${CARRIER}${big ? ' + koker 100x100x5' : ''}`, x: Math.round(bw), y: d.t + CARRIER, note: 'gemiddelde tredebreedte' } });
-    if (big) { FG[no] += wK / 2; FG[ni] += wK / 2; }
-    FG[no] += wG * share; FG[ni] += wG * (1 - share);
-    FQ[no] += wQ * share; FQ[ni] += wQ * (1 - share);
-  }
-
-  // Kolom met koppelingen. De kolom staat scharnierend op de vloer en wordt bovenaan horizontaal
-  // gehouden door de vloer; de kokers zitten star aan de kolom en aan de binnenboom.
-  const tieEls = [], plates = [];
-  if (ties.length) {
-    const u = B.radial(d.sweep).multiplyScalar(P.colX).add(B.tangent(d.sweep).multiplyScalar(P.colY));
-    const levels = [...new Set([0, ...ties.map(t => Math.round(t.y * 100) / 100), d.colTop])].sort((a, b) => a - b);
-    const cn = levels.map(y => raw(u.x, y, u.z));
-    const cs = steel({ A: COL_SEC.A, Iy: COL_SEC.I, Iz: COL_SEC.I, J: COL_SEC.J, ref: [1, 0, 0] });
-    for (let k = 0; k < cn.length - 1; k++) els.push({ i: cn[k], j: cn[k + 1], ...cs, kind: 'kolom' });
-    pin(cn[0]); fixed.add(cn[0] * 6 + 4);
-    fixed.add(cn[cn.length - 1] * 6); fixed.add(cn[cn.length - 1] * 6 + 2);
-    const stiff = { A: 1e5, Iy: 1e9, Iz: 1e9, J: 1e9 };
-    const rigidV = steel({ ...stiff, ref: [1, 0, 0] }), rigidH = steel({ ...stiff, ref: [0, 1, 0] });
-    const ts = steel({ A: TIE_SEC.A, Iy: TIE_SEC.Iv, Iz: TIE_SEC.Ih, J: TIE_SEC.J, ref: [0, 1, 0] });
-    for (const t of ties) {
-      // De koker hangt via een starre verbinding (las of opstand) aan het hart van elke boom
-      const link = sn => {
-        const s = nodes[sn];
-        if (Math.abs(s[1] - t.y) <= 1) return sn;
-        const m = raw(s[0], t.y, s[2]);
-        els.push({ i: sn, j: m, ...rigidV, name: `Verbinding ${t.name.toLowerCase()} met ${sn === inner.at(t.fIn) ? 'binnenboom' : 'buitenboom'}`,
-          prof: { name: 'PL150x10 (star in de berekening)', x: WT, y: 150, note: 'opstand of las tussen koker en boom' }, rigid: true });
-        return m;
-      };
-      const pi = link(inner.at(t.fIn)), po = link(outer.at(t.fOut));
-      // Van de kolomas star naar het midden van de plaat; daar begint de koker
-      const plate = raw(t.S[0], t.y, t.S[1]);
-      els.push({ i: cn[levels.indexOf(Math.round(t.y * 100) / 100)], j: plate, ...rigidH, kind: 'kolom' });
-      const tp = { name: `K${TIE.h}x${TIE.b}x5`, hollow: true, x: TIE.b, y: TIE.h, w: 5 };
-      const el = { i: plate, j: pi, ...ts, name: t.name, prof: tp };
-      els.push(el, { i: pi, j: po, ...ts, name: t.name, prof: tp });
-      plates.push({ node: plate, name: 'Aansluiting ' + t.name.toLowerCase() + ' op kolom' });
-      // Eigen gewicht van de koker; het deel bij de plaat gaat rechtstreeks de kolom in en telt mee bij de koppeling
-      const len = (a, b) => Math.hypot(nodes[b][0] - nodes[a][0], nodes[b][2] - nodes[a][2]);
-      const w = TIE_SEC.A * STEEL.g, L1 = len(plate, pi), L2 = len(pi, po);
-      FG[plate] += w * L1 / 2; FG[pi] += w * (L1 + L2) / 2; FG[po] += w * L2 / 2;
-      tieEls.push({ tie: t, el, wS: w * L1 / 2 });
+  // Treden: staaf van boom tot boom door het hart van de trede, op halve hoogte, star aan de bomen
+  plans.forEach((p, k) => {
+    const y = (k + 1) * d.h - d.t / 2, si = inner.at(tIn(p)), so = outer.at(tOut(p));
+    const a = nodes[si], b = nodes[so];
+    const ni = raw(a[0], y, a[2]), no = raw(b[0], y, b[2]);
+    els.push({ i: ni, j: no, name: 'Trede ' + nr(k + 1),
+      prof: { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
+    for (const [sn, tn] of [[si, ni], [so, no]]) {
+      els.push({ i: sn, j: tn, name: 'Verbinding trede ' + nr(k + 1), rigid: true,
+        prof: { name: 'Verbinding trede-boom (star)', x: WT, y: 60, note: 'las of voetplaatje tussen trede en boom' } });
     }
-  }
-
-  const vec = F => { const v = new Float64Array(nodes.length * 6); F.forEach((w, i) => { v[i * 6 + 1] = -w; }); return v; };
-  const sol = frameSolve(nodes, els, fixed, [vec(FG), vec(FQ)]);
-  const kN = v => v / 1000;
-
-  const floorRow = (group, id, name, node, inner2) => {
-    const c = q2 => ({ V: kN(sol.R[q2][node * 6 + 1]), Hx: kN(sol.R[q2][node * 6]), Hz: kN(sol.R[q2][node * 6 + 2]) });
-    return { group, id, name, G: c(0), Q: c(1), pos: [nodes[node][0], nodes[node][2]], inner: inner2 };
-  };
-  const rows = [
-    floorRow('onder', 'A', 'Voetplaat binnenboom', inner.ids[0], true),
-    floorRow('onder', 'B', 'Voetplaat buitenboom', outer.ids[0], false),
-    floorRow('boven', 'C', 'Hoeklijn bij binnenboom', inner.ids[inner.ids.length - 1], true),
-    floorRow('boven', 'D', 'Hoeklijn bij buitenboom', outer.ids[outer.ids.length - 1], false),
-  ];
-  for (const { tie, el, wS } of tieEls) {
-    const a = nodes[el.i], b = nodes[el.j], L = Math.hypot(b[0] - a[0], b[2] - a[2]);
-    const e = [(b[0] - a[0]) / L, (b[2] - a[2]) / L], n = tie.n, s2 = tie.s;
-    const c = q2 => {
-      const f = sol.endForce(el, q2).map(v => -v);   // kracht en moment van de koker op de plaat, in het midden
-      if (q2 === 0) f[1] -= wS;                         // plus het eigen gewicht van de koker bij de plaat
-      return {
-        V: kN(-f[1]), Hx: kN(f[0]), Hz: kN(f[2]),
-        N: kN(f[0] * e[0] + f[2] * e[1]),                                  // + is trek in de koker
-        Fn: kN(f[0] * n[0] + f[2] * n[1]), Fs: kN(f[0] * s2[0] + f[2] * s2[1]), Fv: kN(f[1]),
-        Mn: (f[3] * n[0] + f[5] * n[1]) / 1e6, Ms: (f[3] * s2[0] + f[5] * s2[1]) / 1e6, Mv: f[4] / 1e6,
-      };
-    };
-    rows.push({ group: 'kolom', id: 'K' + tie.i, name: `${tie.name} op ${nl(tie.y)} mm, trede ${[...new Set(tie.treads)].join('–')}`, G: c(0), Q: c(1), tie });
-  }
-  let sag = 0;
-  for (let i = 0; i < nodes.length; i++) sag = Math.max(sag, -(sol.U[0][i * 6 + 1] + sol.U[1][i * 6 + 1]));
-
-  // Eigen doorbuiging van een trede tussen de bomen: ligger op twee steunpunten (hart binnenboom tot hart
-  // buitenboom) met de werkelijke, naar buiten breder wordende doorsnede en een belasting die met de straal
-  // toeneemt. Berekend met de eenheidslastmethode; geeft de doorbuiging midden en de grootste.
-  const treadSec = (b, big) => {
-    const a1 = b * CARRIER, a2 = 2 * CARRIER * 25, c = (a1 * 1.5 + a2 * 15.5) / (a1 + a2);
-    let I = b * CARRIER ** 3 / 12 + a1 * (c - 1.5) ** 2 + 2 * CARRIER * 25 ** 3 / 12 + a2 * (c - 15.5) ** 2
-      + OAK.E / STEEL.E * b * d.t ** 3 / 12;
-    if (big) I += BOX_SEC.I;
-    return STEEL.E * I;
-  };
-  const treadBend = big => {
-    const L = rO - rI, n = 120, dx = L / n, xs = [], wg = [], wq = [], EI = [];
-    for (let k = 0; k <= n; k++) {
-      const r = rI + k * dx, b = Math.max(10, r * d.dA), onTread = r >= d.rIn && r <= d.rOut;
-      xs.push(k * dx);
-      wg.push((onTread ? b * (d.t * OAK.g + CARRIER * STEEL.g) + 2 * 25 * CARRIER * STEEL.g : 0) + (big ? BOX_SEC.A * STEEL.g : 0));
-      wq.push(onTread ? b * q * 1e-3 : 0);
-      EI.push(treadSec(b, big));
-    }
-    // Momentenlijn van een ligger op twee steunpunten onder een verdeelde belasting w(x)
-    const moments = w => {
-      let W = 0, Wx = 0;
-      for (let k = 0; k <= n; k++) { const c = (k === 0 || k === n) ? 0.5 : 1; W += w[k] * c * dx; Wx += w[k] * xs[k] * c * dx; }
-      const RA = W - Wx / L, M = [];
-      let V = RA, m = 0;
-      M.push(0);
-      for (let k = 1; k <= n; k++) { const wa = (w[k - 1] + w[k]) / 2; m += V * dx - wa * dx * dx / 2; V -= wa * dx; M.push(m); }
-      return M;
-    };
-    const defl = (M, j) => {   // doorbuiging op punt j: integraal van M m / EI, met m de momentenlijn van een eenheidslast in j
-      const a = xs[j]; let s = 0;
-      for (let k = 0; k <= n; k++) {
-        const x = xs[k], m1 = x <= a ? x * (L - a) / L : a * (L - x) / L, c = (k === 0 || k === n) ? 0.5 : 1;
-        s += M[k] * m1 / EI[k] * c * dx;
-      }
-      return s;
-    };
-    const MG = moments(wg), MQ = moments(wq);
-    let best = { g: 0, q: 0, at: n / 2 };
-    for (let j = 6; j < n; j += 6) { const g = defl(MG, j), qq = defl(MQ, j); if (g + qq > best.g + best.q) best = { g, q: qq, at: j }; }
-    return { midG: defl(MG, n / 2), midQ: defl(MQ, n / 2), maxG: best.g, maxQ: best.q, span: L, at: xs[best.at] };
-  };
-  const bendCache = new Map();
-  const bend = big => { if (!bendCache.has(big)) bendCache.set(big, treadBend(big)); return bendCache.get(big); };
-
-  // Verplaatsingen in mm, voor eigen gewicht (G), veranderlijk (Q) en samen. Zakking is positief omlaag.
-  const down = (c, nd) => -sol.U[c][nd * 6 + 1];
-  const horiz = (c, nd) => Math.hypot(sol.U[c][nd * 6], sol.U[c][nd * 6 + 2]);
-  const treads = treadNodes.map(([ni, no, big], k) => {
-    const b = bend(big);
-    const ends = c => (down(c, ni) + down(c, no)) / 2;
-    return {
-      i: k + 1, inner: down(0, ni) + down(1, ni), outer: down(0, no) + down(1, no),
-      mid: ends(0) + ends(1) + b.midG + b.midQ, own: b.maxG + b.maxQ, ownG: b.maxG, ownQ: b.maxQ,
-      midG: ends(0) + b.midG, midQ: ends(1) + b.midQ, span: b.span,
-      hInner: Math.hypot(sol.U[0][ni * 6] + sol.U[1][ni * 6], sol.U[0][ni * 6 + 2] + sol.U[1][ni * 6 + 2]),
-      hOuter: Math.hypot(sol.U[0][no * 6] + sol.U[1][no * 6], sol.U[0][no * 6 + 2] + sol.U[1][no * 6 + 2]),
-    };
   });
-  const top = (key, label) => treads.reduce((a, t) => (t[key] > a.v ? { v: t[key], i: t.i, label } : a), { v: -Infinity });
-  const cand = [top('inner', 'binnenboom'), top('mid', 'midden trede'), top('outer', 'buitenboom')];
-  const maxV = cand.reduce((a, c) => (c.v > a.v ? c : a));
-  const tv = treads[maxV.i - 1];
-  maxV.g = maxV.label === 'binnenboom' ? down(0, treadNodes[maxV.i - 1][0]) : maxV.label === 'buitenboom' ? down(0, treadNodes[maxV.i - 1][1]) : tv.midG;
-  maxV.q = maxV.v - maxV.g;
-  const hIn = top('hInner', 'binnenboom'), hOut = top('hOuter', 'buitenboom');
-  const maxH = hIn.v >= hOut.v ? hIn : hOut;
-  const own = top('own', 'trede');
-  const disp = { treads, maxV, maxH, own: { ...own, span: treads[0].span } };
+
+  // Consoles: koker van de kolomplaat tot de buitenboom, met een starre verbinding naar beide bomen
+  const plates = [];
+  const tp = { name: `K${TIE.h}x${TIE.b}x${TIE.w}`, hollow: true, x: TIE.b, y: TIE.h, w: TIE.w };
+  for (const t of ties) {
+    const link = (sn, side) => {
+      const s = nodes[sn];
+      if (Math.abs(s[1] - t.y) <= 1) return sn;
+      const m = raw(s[0], t.y, s[2]);
+      els.push({ i: sn, j: m, name: `Verbinding ${t.name.toLowerCase()} met ${side}`, rigid: true,
+        prof: { name: `PL150x${WT} (star)`, x: WT, y: 150, note: 'opstand of las tussen koker en boom' } });
+      return m;
+    };
+    const pi = link(inner.at(t.fIn), 'binnenboom'), po = link(outer.at(t.fOut), 'buitenboom');
+    const plate = raw(t.S[0], t.y, t.S[1]);
+    els.push({ i: plate, j: pi, name: t.name, prof: tp }, { i: pi, j: po, name: t.name, prof: tp });
+    plates.push({ node: plate, name: 'Aansluiting ' + t.name.toLowerCase() + ' op kolom' });
+  }
   return {
-    rows, q, sag, disp,
-    WG: kN(FG.reduce((a, b) => a + b, 0)), WQ: kN(FQ.reduce((a, b) => a + b, 0)),
-    d, ties, heavy: [...heavy].sort((a, b) => a - b),
-    mOut: (() => {   // grootste moment in de buitenboom, buiging en wringing samen, kNm
-      const set = new Set(outer.ids);
-      let m = 0;
-      for (const el of els) {
-        if (!set.has(el.i) || !set.has(el.j)) continue;
-        const a = sol.endForce(el, 0), b = sol.endForce(el, 1);
-        m = Math.max(m, Math.hypot(a[3] + b[3], a[4] + b[4], a[5] + b[5]));
-      }
-      return m / 1e6;
-    })(),
-    depthIn: inner.depth, depthOut: outer.depth,
-    // Het rekenmodel zelf, voor het draadmodel: knopen in mm (three.js-assen), staven en steunpunten
-    frame: {
-      nodes, els, plates,
-      supports: [
-        ['Voetplaat binnenboom', inner.ids[0]], ['Voetplaat buitenboom', outer.ids[0]],
-        ['Hoeklijn bij binnenboom', inner.ids[inner.ids.length - 1]], ['Hoeklijn bij buitenboom', outer.ids[outer.ids.length - 1]],
-      ],
-    },
+    nodes, els, plates,
+    supports: [
+      ['Voetplaat binnenboom', inner.ids[0]], ['Voetplaat buitenboom', outer.ids[0]],
+      ['Hoeklijn bij binnenboom', inner.ids[inner.ids.length - 1]], ['Hoeklijn bij buitenboom', outer.ids[outer.ids.length - 1]],
+    ],
   };
-}
-
-// Krachten in de twee ankers van een kolomplaat. Invoer in kN en kNm in de assen van de plaat (n haaks op de
-// plaat, s horizontaal, v verticaal); de ankers zitten links en rechts op halve hoogte. Trek: de normaalkracht
-// over twee ankers, het moment om de verticale as als koppel tussen de ankers, en het moment om de
-// horizontale as als koppel tussen de ankerlijn en de plaatrand die op de kolom drukt. Afschuiving:
-// dwarskracht over twee ankers plus het wringend moment als verticaal koppel tussen de ankers.
-function anchorForces(c) {
-  const trek = Math.max(0, c.Fn / 2 + Math.abs(c.Mv) * 1000 / (2 * CP.a) + Math.abs(c.Ms) * 1000 / CP.h);
-  const tw = c.Mn * 1000 / (2 * CP.a);
-  const schuif = Math.max(Math.hypot(c.Fs / 2, c.Fv / 2 + tw), Math.hypot(c.Fs / 2, c.Fv / 2 - tw));
-  return { trek, schuif };
-}
-
-// Schema van de uitkomst: plattegrond met de steunpunten op de vloeren, en de kolom met de koppelingen.
-function loadFigures(res, total) {
-  const d = res.d, B = makeBuilder(d), f1 = v => nl(Math.abs(v) < 0.05 ? 0 : v, 1);
-  const xy = (r, f) => { const q = B.pt(r, f, 0); return [q.x, q.z]; };
-  const pts = a => a.map(q => q[0].toFixed(0) + ',' + q[1].toFixed(0)).join(' ');
-  const arc = r => { const n = Math.max(8, Math.ceil(d.sweep / (5 * DEG))), a = []; for (let j = 0; j <= n; j++) a.push(xy(r, d.sweep * j / n)); return a; };
-
-  // --- plattegrond
-  const ext = d.rOut + 700, u = 2 * ext / 340;            // u = mm per schermpunt
-  const fs = 13 * u, hMax = Math.max(0.01, ...res.rows.filter(r => r.pos).map(r => Math.hypot(total(r).Hx, total(r).Hz)));
-  let keys = '';
-  let g = `<polygon class="f-tread" points="${pts(arc(d.rOut).concat(arc(d.rIn).reverse()))}"/>`;
-  for (let i = 1; i < d.nT; i++) g += `<line class="f-thin" x1="${xy(d.rIn, i * d.dA)[0].toFixed(0)}" y1="${xy(d.rIn, i * d.dA)[1].toFixed(0)}" x2="${xy(d.rOut, i * d.dA)[0].toFixed(0)}" y2="${xy(d.rOut, i * d.dA)[1].toFixed(0)}"/>`;
-  g += `<polyline class="f-boom" points="${pts(arc(d.rOut))}"/><polyline class="f-boom" points="${pts(arc(d.rIn))}"/>`;
-  if (res.ties.length) {
-    const t0 = res.ties[0], c = t0.c, un = B.radial(d.sweep), tn = B.tangent(d.sweep);
-    const corner = (a, b) => [c[0] + 125 * (a * un.x + b * tn.x), c[1] + 125 * (a * un.z + b * tn.z)];
-    g += `<polygon class="f-col" points="${pts([corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)])}"/>`;
-    for (const t of res.ties) g += `<line class="f-tie" x1="${t.S[0].toFixed(0)}" y1="${t.S[1].toFixed(0)}" x2="${t.end[0].toFixed(0)}" y2="${t.end[1].toFixed(0)}"/>`;
-  }
-  for (const r of res.rows.filter(q => q.pos)) {
-    const t = total(r), [x, y] = r.pos, start = r.group === 'onder';
-    const tg = B.tangent(start ? 0 : d.sweep), rad = B.radial(start ? 0 : d.sweep);
-    const off = [start ? -tg.x : tg.x, start ? -tg.z : tg.z];            // weg van de trap, het vrije veld in
-    const H = Math.hypot(t.Hx, t.Hz);
-    if (H > 0.05) {                                                      // kracht van de trap op het steunpunt
-      const len = (26 + 44 * H / hMax) * u, ex = -t.Hx / H, ey = -t.Hz / H, tx = x + ex * len, ty = y + ey * len, w = 4 * u;
-      g += `<line class="f-arrow" x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${tx.toFixed(0)}" y2="${ty.toFixed(0)}"/>` +
-        `<polygon class="f-head" points="${pts([[tx + ex * 2.2 * w, ty + ey * 2.2 * w], [tx - ey * w, ty + ex * w], [tx + ey * w, ty - ex * w]])}"/>`;
-    }
-    g += `<circle class="${t.V >= 0 ? 'f-push' : 'f-pull'}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(5 * u).toFixed(0)}"/>`;
-    // De letter staat aan de kant tegenover de pijl, zodat ze elkaar niet raken
-    const side = H > 0.05 ? [t.Hx / H, t.Hz / H] : off;
-    const lx = x + side[0] * 11 * u, ly = y + side[1] * 11 * u + 0.36 * fs;
-    const anchor = Math.abs(side[0]) < 0.3 ? 'middle' : side[0] < 0 ? 'end' : 'start';
-    g += `<text class="f-txt f-id" font-size="${fs.toFixed(0)}" text-anchor="${anchor}" x="${lx.toFixed(0)}" y="${ly.toFixed(0)}">${r.id}</text>`;
-    keys += `<li><span class="dot ${t.V >= 0 ? 'push' : 'pull'}"></span><b>${r.id}</b> ${r.name}<span>V ${f1(t.V)} · H ${f1(H)} kN</span></li>`;
-  }
-  const plan = `<figure><figcaption>Plattegrond: krachten op de vloeren</figcaption>` +
-    `<svg viewBox="${-ext} ${-ext} ${2 * ext} ${2 * ext}" width="340" height="340" role="img" aria-label="Plattegrond van de trap met de krachten op de steunpunten">${g}</svg><ul class="keys">${keys}</ul></figure>`;
-
-  // --- kolom met koppelingen
-  let elev = '';
-  const tieRows = res.rows.filter(r => r.tie);
-  if (tieRows.length) {
-    const top = d.H + 300, vbW = 3900, vbH = top + 420, u2 = vbH / 400, fs2 = 11.5 * u2, Y = y => (top - y).toFixed(0);
-    let e = `<line class="f-thin" x1="-700" y1="${Y(0)}" x2="${vbW - 800}" y2="${Y(0)}"/><line class="f-thin" x1="-700" y1="${Y(d.H)}" x2="${vbW - 800}" y2="${Y(d.H)}"/>` +
-      `<text class="f-txt f-mute" font-size="${fs2.toFixed(0)}" x="-680" y="${(top + 1.2 * fs2).toFixed(0)}">peil 0</text>` +
-      `<text class="f-txt f-mute" font-size="${fs2.toFixed(0)}" x="-680" y="${(top - d.H - 0.5 * fs2).toFixed(0)}">vloerpeil ${nl(d.H)}</text>` +
-      `<rect class="f-col" x="-125" y="${Y(d.colTop)}" width="250" height="${d.colTop.toFixed(0)}"/>` +
-      `<rect class="f-col" x="-200" y="${Y(d.colTop + PLATE + HEA.h)}" width="900" height="${PLATE + HEA.h}"/>`;
-    for (const r of tieRows) {
-      const t = total(r), an = anchorForces(t), y = r.tie.y, H = Math.hypot(t.Hx, t.Hz), x1 = 125 + CP.t, x2 = x1 + 520;
-      const dir = t.V >= 0 ? 1 : -1, ax = x1 + 380, ay = top - y, len = 16 * u2, w = 4 * u2, hh = TIE.h / 2;
-      e += `<rect class="f-tie-box" x="${x1}" y="${Y(y + hh)}" width="${x2 - x1}" height="${TIE.h}"/>` +
-        `<rect class="f-boom-box" x="125" y="${Y(y + CP.h / 2)}" width="${CP.t}" height="${CP.h}"/>` +
-        `<rect class="f-boom-box" x="${x1 + 200}" y="${Y(r.tie.bandIn[1])}" width="${WT}" height="${(r.tie.bandIn[1] - r.tie.bandIn[0]).toFixed(0)}"/>` +
-        `<rect class="f-boom-box" x="${x2 - WT}" y="${Y(r.tie.bandOut[1])}" width="${WT}" height="${(r.tie.bandOut[1] - r.tie.bandOut[0]).toFixed(0)}"/>` +
-        `<line class="f-arrow" x1="${ax}" y1="${(ay - dir * (hh + len + 2.2 * w)).toFixed(0)}" x2="${ax}" y2="${(ay - dir * (hh + 2.2 * w)).toFixed(0)}"/>` +
-        `<polygon class="f-head" points="${pts([[ax, ay - dir * hh], [ax - w, ay - dir * (hh + 2.2 * w)], [ax + w, ay - dir * (hh + 2.2 * w)]])}"/>` +
-        `<text class="f-txt" font-size="${fs2.toFixed(0)}" x="${x2 + 150}" y="${(ay - 0.25 * fs2).toFixed(0)}"><tspan class="f-id">${r.id}</tspan> V ${f1(t.V)} · H ${f1(H)} kN` +
-        `<tspan x="${x2 + 150}" dy="${(1.25 * fs2).toFixed(0)}">anker: trek ${f1(an.trek)} · afschuiving ${f1(an.schuif)}</tspan></text>`;
-    }
-    elev = `<figure><figcaption>Kolom: krachten uit de koppelingen</figcaption>` +
-      `<svg viewBox="-800 0 ${vbW} ${vbH}" width="${Math.round(vbW / u2)}" height="400" role="img" aria-label="Aanzicht van de kolom met de krachten uit de koppelingen">${e}</svg></figure>`;
-  }
-  return plan + elev;
-}
-
-// Verplaatsingen: kerncijfers en een lijngrafiek van de zakking per trede (binnenboom, midden trede,
-// buitenboom), met een draadkruis en tooltip bij aanwijzen.
-function renderDisp(res) {
-  const D = res.disp, f1 = v => nl(Math.abs(v) < 0.05 ? 0 : v, 1);
-  $('disp-stats').innerHTML = [
-    ['Grootste zakking', `${f1(D.maxV.v)} mm`, `${D.maxV.label}, trede ${D.maxV.i} · eigen gewicht ${f1(D.maxV.g)}, veranderlijk ${f1(D.maxV.q)}`],
-    ['Grootste horizontale verplaatsing', `${f1(D.maxH.v)} mm`, `${D.maxH.label}, trede ${D.maxH.i}`],
-    ['Doorbuiging van een trede', `${f1(D.own.v)} mm`, `trede ${D.own.i}, ten opzichte van de bomen · overspanning ${nl(D.own.span)} mm`],
-  ].map(([t, v, s]) => `<div><dt>${t}</dt><dd class="val">${v}</dd><dd class="sub">${s}</dd></div>`).join('');
-
-  const T = D.treads, n = T.length, W = 640, H = 240, m = { l: 44, r: 112, t: 26, b: 34 };
-  const ymax = Math.max(1, ...T.map(t => Math.max(t.inner, t.mid, t.outer)));
-  const step = ymax > 20 ? 5 : ymax > 8 ? 2 : ymax > 4 ? 1 : 0.5, top = Math.ceil(ymax / step) * step;
-  const X = i => m.l + (W - m.l - m.r) * (n > 1 ? (i - 1) / (n - 1) : 0.5), Y = v => m.t + (H - m.t - m.b) * (v / top);
-  const series = [['inner', 'Binnenboom', 'var(--series-1)'], ['mid', 'Midden trede', 'var(--series-2)'], ['outer', 'Buitenboom', 'var(--series-3)']];
-  let g = '';
-  for (let v = 0; v <= top + 1e-9; v += step) g += `<line class="c-grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="c-ax" x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${nl(v, step < 1 ? 1 : 0)}</text>`;
-  for (const t of T) if (t.i === 1 || t.i % 3 === 0 || t.i === n) g += `<text class="c-ax" x="${X(t.i)}" y="${H - m.b + 16}" text-anchor="middle">${t.i}</text>`;
-  g += `<text class="c-ax" x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">trede</text>`;
-  g += `<text class="c-ax" x="${m.l - 36}" y="${m.t - 14}">zakking in mm</text>`;
-  const ends = [];
-  for (const [k, name, col] of series) {
-    g += `<polyline class="c-line" style="stroke:${col}" points="${T.map(t => `${X(t.i).toFixed(1)},${Y(t[k]).toFixed(1)}`).join(' ')}"/>`;
-    ends.push({ y: Y(T[n - 1][k]), name, col });
-  }
-  ends.sort((a, b) => a.y - b.y);
-  for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 14);
-  for (const e of ends) g += `<circle cx="${W - m.r + 6}" cy="${e.y - 4}" r="4" style="fill:${e.col}"/><text class="c-lab" x="${W - m.r + 14}" y="${e.y}">${e.name}</text>`;
-  g += `<line class="c-cross" id="disp-cross" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
-  $('disp-chart').innerHTML =
-    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Zakking per trede bij volledige belasting, voor binnenboom, midden trede en buitenboom">${g}` +
-    `<rect id="disp-hit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>` +
-    `<div class="c-tip" id="disp-tip" hidden></div>`;
-  const svg = $('disp-chart').querySelector('svg'), tip = $('disp-tip'), cross = $('disp-cross');
-  const show = ev => {
-    const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * W / r.width;
-    const i = Math.min(n, Math.max(1, Math.round((x - m.l) / ((W - m.l - m.r) / Math.max(1, n - 1))) + 1)), t = T[i - 1];
-    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
-    tip.innerHTML = `<b>Trede ${i}</b>` + series.map(([k, name, col]) => `<span><i style="background:${col}"></i>${name}<em>${f1(t[k])} mm</em></span>`).join('');
-    tip.hidden = false;
-    const left = X(i) / W * r.width;
-    tip.style.left = Math.min(r.width - tip.offsetWidth, Math.max(0, left + 12)) + 'px';
-  };
-  svg.addEventListener('pointermove', show);
-  svg.addEventListener('pointerleave', () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); });
-}
-
-// Zoekt stap voor stap de treden waar een zware drager de buitenboom het meest ontlast: telkens komt de
-// trede erbij die de som van de krachten op de voetplaat en de hoeklijn bij de buitenboom het kleinst maakt.
-async function bestHeavy(n, q, onStep) {
-  const nT = derive().nT, chosen = [];
-  const score = set => {
-    let v = 0;
-    for (const x of computeLoads(q, set).rows) {
-      if (x.id === 'B' || x.id === 'D') v += Math.hypot(x.G.V + x.Q.V, x.G.Hx + x.Q.Hx, x.G.Hz + x.Q.Hz);
-    }
-    return v;
-  };
-  const before = score([]);
-  const count = Math.min(n, nT);
-  let total = 0, done = 0, after = before;
-  for (let k = 0; k < count; k++) total += nT - k;
-  for (let k = 0; k < count; k++) {
-    let best = null;
-    for (let i = 1; i <= nT; i++) {
-      if (chosen.includes(i)) continue;
-      const v = score([...chosen, i]);
-      if (!best || v < best.v) best = { i, v };
-      if (++done % 2 === 0 && onStep) { onStep(done, total); await new Promise(r => setTimeout(r)); }
-    }
-    chosen.push(best.i); after = best.v;
-  }
-  // Nazoeken: levert het verplaatsen van een enkele drager nog winst op, dan wordt die verplaatst
-  for (let pass = 0; pass < 2; pass++) {
-    let moved = false;
-    for (let k = 0; k < chosen.length; k++) {
-      for (let i = 1; i <= nT; i++) {
-        if (chosen.includes(i)) continue;
-        const trial = chosen.slice(); trial[k] = i;
-        const v = score(trial);
-        if (v < after - 1e-6) { chosen[k] = i; after = v; moved = true; }
-      }
-      if (onStep) { onStep(total, total); await new Promise(r => setTimeout(r)); }
-    }
-    if (!moved) break;
-  }
-  return { treads: chosen.sort((a, b) => a - b), before, after };
-}
-
-const readQ = () => Math.min(10, Math.max(0, parseFloat(String($('q-load').value).replace(',', '.')) || 0));
-
-let heavyFound = null;
-const heavyKey = () => [...heavySet(derive())].sort((a, b) => a - b).join(',') + '|' + P.heavyN;
-
-async function findHeavy() {
-  const btn = $('btn-heavy'), status = $('heavy-status');
-  if (btn.disabled) return;
-  btn.disabled = true;
-  try {
-    const q = readQ();
-    const r = await bestHeavy(P.heavyN, q, (a, b) => { status.textContent = `Bezig met zoeken: ${a} van ${b} varianten doorgerekend.`; });
-    r.treads.forEach((t, k) => { P['heavy' + (k + 1)] = t; });
-    heavyFound = heavyKey();
-    syncInputs(); update();
-    status.textContent = `Gunstigste plekken: trede ${r.treads.join(', ')}. De krachten op de voetplaat en de hoeklijn bij de ` +
-      `buitenboom gaan samen van ${nl(r.before, 1)} naar ${nl(r.after, 1)} kN, bij q = ${nl(q, 1)} kN/m².`;
-  } catch (err) {
-    status.textContent = 'Het zoeken is niet gelukt: ' + err.message;
-  }
-  btn.disabled = false;
-}
-
-let loadSig = null;
-const loadKey = () => JSON.stringify(P) + '|' + $('q-load').value;
-
-function runLoads() {
-  const status = $('load-status'), out = $('load-out');
-  const q = readQ();
-  let res = null;
-  try {
-    res = computeLoads(q);
-  } catch (err) {
-    out.hidden = true; loadSig = null;
-    status.textContent = 'De berekening is niet gelukt: ' + err.message;
-    return;
-  }
-  if (!res) {
-    out.hidden = true; loadSig = null;
-    status.textContent = 'De berekening geldt alleen voor de uitvoering met een binnenboom, niet voor de spil.';
-    return;
-  }
-  const f2 = v => nl(Math.abs(v) < 0.005 ? 0 : v, 2);
-  const total = r => { const o = {}; for (const k of Object.keys(r.G)) o[k] = r.G[k] + r.Q[k]; return o; };
-  const titles = {
-    onder: `Vloer beneden: voetplaten ${SUP_DROP} mm onder het vloerpeil`,
-    boven: `Vloer boven: hoeklijn op de kanaalplaat, ${SUP_DROP} mm onder het vloerpeil`,
-    kolom: 'Kolom: koppelingen, koker 200×100 haaks op de kolom tot aan de buitenboom, plaat met twee ankers',
-  };
-  let html = '', group = null;
-  const tot = { G: 0, Q: 0 };
-  for (const r of res.rows) {
-    if (r.group !== group) { group = r.group; html += `<tr class="grp"><th colspan="9" scope="colgroup">${titles[group]}</th></tr>`; }
-    const t = total(r), an = r.tie ? anchorForces(t) : null;
-    tot.G += r.G.V; tot.Q += r.Q.V;
-    html += `<tr><th scope="row"><b>${r.id}</b> ${r.name}</th><td>${f2(r.G.V)}</td><td>${f2(r.Q.V)}</td><td class="tot">${f2(t.V)}</td>` +
-      `<td>${f2(Math.hypot(t.Hx, t.Hz))}</td><td>${an ? f2(t.N) : ''}</td><td>${an ? f2(Math.hypot(t.Mn, t.Ms, t.Mv)) : ''}</td>` +
-      `<td>${an ? f2(an.trek) : ''}</td><td>${an ? f2(an.schuif) : ''}</td></tr>`;
-  }
-  const blank = '<td></td>'.repeat(5);
-  html += `<tr class="sum"><th scope="row">Som verticaal</th><td>${f2(tot.G)}</td><td>${f2(tot.Q)}</td><td class="tot">${f2(tot.G + tot.Q)}</td>${blank}</tr>` +
-    `<tr class="sum"><th scope="row">Belasting op de trap</th><td>${f2(res.WG)}</td><td>${f2(res.WQ)}</td><td class="tot">${f2(res.WG + res.WQ)}</td>${blank}</tr>`;
-  $('load-body').innerHTML = html;
-  $('load-figs').innerHTML = loadFigures(res, total);
-  renderDisp(res);
-  $('load-note').textContent =
-    `Karakteristieke waarden zonder belastingfactoren, bij q = ${nl(res.q, 1)} kN/m² op alle treden. V is positief als de trap ` +
-    `op het steunpunt drukt, negatief als hij eraan trekt. H is de horizontale kracht, axiaal is positief bij trek in de koker, ` +
-    `M is het buigend moment van de koker op de plaat. Elke koppeling is een koker 200×100×5 haaks uit een kolomvlak, onder de trap door tot aan de buitenboom, op een plaat van ${CP.w}×${CP.h} met twee ankers, links en rechts op halve hoogte (hart op hart ${2 * CP.a} mm). De trek per anker bevat ook het koppel tussen het anker en de plaatrand die op de kolom drukt. Rekenmodel: bomen, treden, kokers en kolom als staven; voetplaten en ` +
-    `hoeklijn scharnierend; kokers star aan de kolomplaat en aan beide bomen. De boom rekent mee met zijn doorsnede haaks op de helling: ` +
-    `binnen ${nl(res.depthIn)} mm, buiten ${nl(res.depthOut)} mm hoog. ${res.heavy.length ? 'Zware tredendragers bij trede ' + res.heavy.join(', ') + '. ' : 'Geen zware tredendragers. '}De verplaatsingen zijn veerkrachtig en karakteristiek; de doorbuiging van een trede is gerekend als ligger op twee steunpunten tussen de harten van de bomen. Grootste moment in de buitenboom: ${nl(res.mOut, 1)} kNm. ` +
-    `Indicatief, geen vervanging van de berekening van de constructeur.`;
-  out.hidden = false; out.classList.remove('stale');
-  loadSig = loadKey();
-  status.textContent = 'Berekend voor de huidige invoer.';
-}
-
-// De uitkomst wordt niet vanzelf bijgewerkt; na een wijziging blijft ze staan, gemarkeerd als verouderd.
-function flagLoads() {
-  if (!loadSig) return;
-  const stale = loadSig !== loadKey();
-  $('load-out').classList.toggle('stale', stale);
-  $('load-status').textContent = stale
-    ? 'De invoer is gewijzigd na de laatste berekening. Bereken opnieuw.'
-    : 'Berekend voor de huidige invoer.';
 }
 
 /* ------------------------------------------------------------------ IFC-export */
@@ -1909,19 +1251,19 @@ function buildIfc(stairOnly = false, fileName = 'wenteltrap.ifc') {
   return finish();
 }
 
-// Draadmodel van alleen de trap: de systeemlijnen uit het rekenmodel als IFC4-analysemodel
+// Draadmodel van alleen de trap: de systeemlijnen als IFC4-analysemodel
 // (IfcStructuralAnalysisModel). Bomen, treden en kokers zijn staven met hun profiel; de voetplaten en de
 // hoeklijn zijn scharnierende steunpunten, de aansluiting van de koker op de kolom is ingeklemd. De kolom
 // zelf en het staal onder de vloer zitten er niet in.
 function buildIfcFrame(fileName = 'wenteltrap-draadmodel.ifc') {
-  const res = computeLoads(0);
-  if (!res) return null;
-  const { nodes, els, plates, supports } = res.frame;
+  const fr = buildFrame();
+  if (!fr) return null;
+  const { nodes, els, plates, supports } = fr;
   const { E, S, R, G, oh, ctx, place, lpStorey, storey, finish } = ifcBase(fileName, 'StructuralAnalysisView');
   const refCtx = E(`IFCGEOMETRICREPRESENTATIONSUBCONTEXT('Reference','Model',*,*,*,*,${ctx},$,.MODEL_VIEW.,$)`);
   const toIfc = v => [v[0], -v[2], v[1]];                       // three.js (x, y omhoog, z) -> IFC (x, y, z omhoog)
   const lp = place(lpStorey);
-  const model = E(`IFCSTRUCTURALANALYSISMODEL(${G()},${oh},'Draadmodel trap',${S('Systeemlijnen uit het rekenmodel van de wenteltrap generator')},$,.LOADING_3D.,$,$,$,${lp})`);
+  const model = E(`IFCSTRUCTURALANALYSISMODEL(${G()},${oh},'Draadmodel trap',${S('Systeemlijnen van de wenteltrap generator')},$,.LOADING_3D.,$,$,$,${lp})`);
 
   // Knopen die bij de trap horen, met hun steunpunt
   const members = els.filter(el => el.kind !== 'kolom');
@@ -1945,14 +1287,14 @@ function buildIfcFrame(fileName = 'wenteltrap-draadmodel.ifc') {
   }
 
   // Profielen en materialen
-  const steel = E("IFCMATERIAL('Staal',$,$)"), oak = E("IFCMATERIAL('Eiken met stalen tredendrager',$,$)");
+  const steel = E("IFCMATERIAL('Staal',$,$)");
   const sets = new Map();
   const profileSet = pr => {
     if (sets.has(pr.name)) return sets.get(pr.name);
     const def = pr.hollow
       ? E(`IFCRECTANGLEHOLLOWPROFILEDEF(.AREA.,${S(pr.name)},$,${R(pr.x)},${R(pr.y)},${R(pr.w)},$,$)`)
       : E(`IFCRECTANGLEPROFILEDEF(.AREA.,${S(pr.name)},$,${R(pr.x)},${R(pr.y)})`);
-    const mat = /^Trede/.test(pr.name) ? oak : steel;
+    const mat = steel;
     const set = { id: E(`IFCMATERIALPROFILESET(${S(pr.name)},${pr.note ? S(pr.note) : '$'},(${E(`IFCMATERIALPROFILE(${S(pr.name)},$,${mat},${def},$,$)`)}),$)`), members: [] };
     sets.set(pr.name, set);
     return set;
@@ -2014,13 +1356,13 @@ function dxfDocument(layers, entities) {
   return DXF_TEMPLATE.replace(/@@(\w+)@@/g, (m, k) => k === 'LAYERS' ? join(rows) : k === 'ENTITIES' ? join(body) : vals[k]);
 }
 
-// Draadmodel van alleen de trap als DXF: elke staaf uit het rekenmodel is een 3D-lijn, met een laag per
+// Draadmodel van alleen de trap als DXF: elke systeemlijn is een 3D-lijn, met een laag per
 // soort onderdeel; de steunpunten staan als punt op een eigen laag. Geschikt om in een rekenpakket zoals
 // AxisVM als staven in te lezen.
 function buildDxfFrame() {
-  const res = computeLoads(0);
-  if (!res) return null;
-  const { nodes, els, plates, supports } = res.frame;
+  const fr = buildFrame();
+  if (!fr) return null;
+  const { nodes, els, plates, supports } = fr;
   const toW = v => [v[0], -v[2], v[1]];
   const layerOf = el => el.rigid ? 'VERBINDING_STAR' : /^Trede/.test(el.name) ? 'TREDEN'
     : el.name === 'Binnenboom' ? 'BINNENBOOM' : el.name === 'Buitenboom' ? 'BUITENBOOM' : 'KOKER';
@@ -2053,7 +1395,7 @@ function buildDxfWireframe() {
     ['TREDE_HARTLIJN', 2], ['TREDE_OMTREK_ONDERKANT', 42], ['TREDE_OPLEGGING', 30],
     ['KOKER_HARTLIJN', 1], ['KOKER_KNOOP', 1], ['VERBINDING_KOKER_BOOM', 6],
     ['KOLOMPLAAT', 8], ['ANKERS', 1], ['VOETPLAAT', 8], ['HOEKLIJN_BOVENAAN', 8], ['OPSTAND', 8],
-    ['HANDREGEL', 9], ['BALUSTERS', 9],
+    ['HANDREGEL', 9], ['KNIEREGEL', 9], ['BALUSTERS', 9],
     ['STEUNPUNT_VOETPLAAT', 3], ['STEUNPUNT_HOEKLIJN', 3], ['STEUNPUNT_KOLOM', 3],
     ['BESTAAND_KOLOM_HARTLIJN', 252], ['BESTAAND_HEA160_HARTLIJN', 252],
   ];
@@ -2067,24 +1409,23 @@ function buildDxfWireframe() {
     };
     // Bomen: hartlijn, boven- en onderkant
     for (const [side, r, hgt] of [['BINNEN', d.rIn - WT / 2, P.boomIn], ['BUITEN', d.rOut + WT / 2, P.boomOut]]) {
-      const bm = boomLines(d, hgt), fEnd = d.sweep - TOPL.t / r;
+      const bm = boomLines(d, hgt, r), fEnd = d.sweep - TOPL.t / r;
       curve(`BOOM_${side}_HARTLIJN`, f => P3(r, f, (bm.bot(f) + bm.top(f)) / 2), 0, fEnd);
       curve(`BOOM_${side}_BOVENKANT`, f => P3(r, f, bm.top(f)), 0, fEnd);
       curve(`BOOM_${side}_ONDERKANT`, f => P3(r, f, bm.bot(f)), 0, fEnd);
     }
-    // Treden: hartlijn van boom tot boom, omtrek aan de onderkant van de drager, opleggingen op de bomen
+    // Treden: hartlijn van boom tot boom, omtrek aan de onderkant, opleggingen op de bomen (voor, midden, achter)
     const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;
     for (let i = 1; i <= d.nT; i++) {
-      const f0 = (i - 1) * d.dA, f1 = i * d.dA, fm = (f0 + f1) / 2, yu = i * d.h - d.t - CARRIER;
-      line('TREDE_HARTLIJN', P3(rI, fm, i * d.h - (d.t + CARRIER) / 2), P3(rO, fm, i * d.h - (d.t + CARRIER) / 2));
-      curve('TREDE_OMTREK_ONDERKANT', f => P3(d.rIn, f, yu), f0, f1);
-      curve('TREDE_OMTREK_ONDERKANT', f => P3(d.rOut, f, yu), f0, f1);
-      line('TREDE_OMTREK_ONDERKANT', P3(d.rIn, f0, yu), P3(d.rOut, f0, yu));
-      line('TREDE_OMTREK_ONDERKANT', P3(d.rIn, f1, yu), P3(d.rOut, f1, yu));
-      for (const f of [f0, fm, f1]) { point('TREDE_OPLEGGING', P3(rI, f, yu)); point('TREDE_OPLEGGING', P3(rO, f, yu)); }
+      const tp = treadPlan(d, B, i), yu = i * d.h - d.t, ym = i * d.h - d.t / 2;
+      const fIn = tp.f0 + Math.asin(Math.min(0.95, TREAD.wIn / 2 / rI)), fOut = tp.f0 + Math.asin(Math.min(0.95, TREAD.wOut / 2 / rO));
+      line('TREDE_HARTLIJN', P3(rI, fIn, ym), P3(rO, fOut, ym));
+      const o = tp.outline.map(([x, z]) => [x, -z, yu]);
+      for (let k = 0; k < o.length; k++) line('TREDE_OMTREK_ONDERKANT', o[k], o[(k + 1) % o.length]);
+      for (const [r, a] of [[rI, tp.aIn], [rO, tp.aOut]]) for (const f of [tp.f0, tp.f0 + a / 2, tp.f0 + a]) point('TREDE_OPLEGGING', P3(r, f, yu));
     }
     // Koppelingen: hartlijn van de kolomplaat tot de buitenboom, knopen op de bomen, verbinding naar de boom
-    const bIn = boomLines(d, P.boomIn), bOut = boomLines(d, P.boomOut);
+    const bIn = boomLines(d, P.boomIn, rI), bOut = boomLines(d, P.boomOut, rO);
     for (const t of tieLayout(d)) {
       const W = (xz, y) => [xz[0], -xz[1], y];
       const S = W(t.S, t.y), pi = W(t.p, t.y), po = W(t.po, t.y), end = W(t.end, t.y);
@@ -2114,7 +1455,9 @@ function buildDxfWireframe() {
     }
     // Leuning
     for (const [r, on] of [[d.rOut + WT + 6, P.railOut], [d.rIn - WT - 6, P.railIn]]) {
-      if (on) curve('HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep);
+      if (!on) continue;
+      curve('HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep);
+      curve('KNIEREGEL', f => P3(r, f, d.yN(f) + P.knee), 0, d.sweep);
     }
     // Steunpunten: bomen op de voetplaten en tegen de hoeklijn
     point('STEUNPUNT_VOETPLAAT', P3(rI, 0, BASE_T - SUP_DROP)); point('STEUNPUNT_VOETPLAAT', P3(rO, 0, BASE_T - SUP_DROP));
@@ -2237,9 +1580,6 @@ function start(saved) {
   } else if (renderer) {
     $('export').hidden = false;
   }
-  $('btn-loads').addEventListener('click', runLoads);
-  $('btn-heavy').addEventListener('click', findHeavy);
-  $('q-load').addEventListener('input', flagLoads);
   $('btn-reset').addEventListener('click', () => {
     Object.assign(P, DEFAULTS);
     syncInputs(); update();
@@ -2247,7 +1587,7 @@ function start(saved) {
   });
 }
 
-window.wenteltrap = { ifc: buildIfc, ifcFrame: buildIfcFrame, dxf: buildDxfFrame, dxf3d: buildDxf3d, dxfWire: buildDxfWireframe, zip: zipStore, frame: frameSolve, loads: computeLoads, bestHeavy };
+window.wenteltrap = { ifc: buildIfc, ifcFrame: buildIfcFrame, dxf: buildDxfFrame, dxf3d: buildDxf3d, dxfWire: buildDxfWireframe, zip: zipStore, frame: buildFrame };
 
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ v: STATE_V, P, view }));

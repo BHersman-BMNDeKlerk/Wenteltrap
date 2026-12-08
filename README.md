@@ -9,8 +9,8 @@ Open `index.html` in een browser. Er is geen installatie of build nodig. De pagi
 lettertypen van een CDN, dus er is een internetverbinding nodig.
 
 - **Parameters** (links): straal en binnenstraal van de treden, looplijn, verdiepingshoogte, aantal optreden,
-  draaihoek, starthoek, draairichting, hoogte van de stalen trede, stripbreedte van de bomen,
-  leuninghoogte en hoogte van de knieregel.
+  draaihoek, starthoek, draairichting, uitvoering van de treden (staal of eiken), hoogte van de trede,
+  stripbreedte van de bomen en leuninghoogte.
 - **Onderdelen**: stootborden, vloer boven (ook transparant), binnen- en buitenleuning en looplijn.
 - **Kolom KK250/10**: positie ten opzichte van het hart van de trap en de dikte van de vloeropbouw. Boven de
   kolom zitten een plaat van 16 mm, een liggende HEA160 langs de vloerrand en een hoeklijn van 12 mm; de
@@ -21,7 +21,7 @@ lettertypen van een CDN, dus er is een internetverbinding nodig.
   bovenste koker zijn los aan en uit te zetten.
 - **Aanzichten**: 3D, bovenaanzicht en vooraanzicht.
 - **Standaardwaarden herstellen** zet alle parameters terug.
-- **IFC-export**, steeds als IFC4 en zonder de vloer:
+- **Exporteren** (menu rechtsboven), steeds zonder de vloer; de bestandsnaam vermeldt staal of eiken:
   - *IFC compleet*: de trap met de kolom, de HEA160 en de hoeklijn onder de vloer.
   - *IFC alleen trap*: de trap zonder het bestaande staal (kolom, HEA160 en hoeklijn onder de vloer).
   - *IFC draadmodel trap*: de systeemlijnen van de trap als IFC-analysemodel
@@ -42,12 +42,13 @@ Volgens de controle door de constructeur:
 - Trede 1200 mm met een binnenstraal van 400 mm (buitenstraal 1600 mm), rechtsom omhoog, 270 graden,
   de bovenste trede op vloerhoogte.
 - Bomen van strip 12x250; de 250 is de breedte haaks op de helling, verticaal gemeten is de strip breder.
-- Treden samengesteld uit staal 12 mm: bovenplaat met voor- en achterplaat, breedte van 150 mm bij de
-  binnenboom tot 250 mm bij de buitenboom, gemeten haaks op de tredeneus. Een antislipstrook per trede.
+- Treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, gemeten haaks op de
+  tredeneus, in twee uitvoeringen: samengesteld uit staal 12 mm (bovenplaat met voor- en achterplaat) of
+  massief eiken. Een antislipstrook per trede.
 - Console koker 100x100x8, haaks uit de kolom KK250/10 onder de trap door tot aan de buitenboom, op een
   plaat van 250x200 met twee ankers. Standaard alleen de bovenste console.
-- Handregel buis 42,4 mm, knieregel buis 33,7 mm op 500 mm boven de lijn door de tredeneuzen, balusters
-  plat 60x12.
+- Handregel buis 42,4 mm op 1000 mm boven de tredeneuzen, balusters plat 60x12, gelijkmatig verdeeld met
+  een vrije opening van hoogstens 100 mm. Geen knieregel of andere opstapmogelijkheid tussen 0,2 en 0,7 m.
 - Onderaan staan de bomen op voetplaten van 250x300x20 op de constructievloer; bovenaan zitten ze vast
   aan een hoeklijn L100x100x10 langs de vloerrand, op de kanaalplaatvloer.
 - Verdiepingshoogte 3750 mm, 18 optreden, vloeropbouw 330 mm (bovenkant kolom op 3240 mm).
@@ -55,7 +56,8 @@ Volgens de controle door de constructeur:
 ## Controle
 
 De controlestrook toetst optrede, aantrede op de looplijn, afstand van de looplijn tot de zijkant, breedte,
-vrije hoogte en traphoogte aan Bbl tabel 4.26 (nieuwbouw), naar keuze voor een woning, overige
+vrije hoogte en traphoogte aan Bbl tabel 4.26 (nieuwbouw), en de leuninghoogte (min. 0,85 m) en de opening
+tussen de balusters (bol van 0,1 m) aan art. 4.21 en 4.22, naar keuze voor een woning, overige
 gebruiksfuncties of een trap die uitsluitend voor ontvluchten dient.
 
 De grenswaarden zijn overgenomen uit samenvattingen van de tabel, niet uit de officiele tekst.

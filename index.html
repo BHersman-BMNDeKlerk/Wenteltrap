@@ -123,12 +123,28 @@ body {
   position: absolute; top: 12px; right: max(12px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 46%;
 }
-.viewer .export button {
-  border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink);
-  font: 500 13px var(--font-body); padding: 6px 12px; cursor: pointer;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+.viewer .export summary {
+  list-style: none; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: var(--ink);
+  font: 500 13px var(--font-body); padding: 6px 12px; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
-.viewer .export button:hover { border-color: var(--accent); }
+.viewer .export summary::-webkit-details-marker { display: none; }
+.viewer .export summary::after { content: ' ▾'; color: var(--muted); }
+.viewer .export details[open] summary { border-color: var(--accent); }
+.viewer .export details { position: relative; }
+.viewer .export .menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 2; min-width: 200px;
+  display: flex; flex-direction: column; padding: 6px; gap: 2px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+.viewer .export .grp {
+  font: 600 11px var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  padding: 6px 8px 2px;
+}
+.viewer .export .menu button {
+  border: 0; border-radius: 4px; background: transparent; color: var(--ink); text-align: left;
+  font: 500 13px var(--font-body); padding: 6px 8px; cursor: pointer;
+}
+.viewer .export .menu button:hover, .viewer .export .menu button:focus-visible { background: var(--bg); }
 .viewer .export p { margin: 0; font-size: 12px; color: var(--muted); text-align: right; }
 .viewer .export p:empty { display: none; }
 .viewer .hint {
@@ -155,7 +171,7 @@ body {
 .control .seg { flex: none; }
 .control .seg button { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
 .control header p { margin: 0; font-size: 12px; color: var(--muted); }
-.cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 0; }
+.cells { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 18px; margin: 0; }
 .cell { min-width: 0; border-left: 2px solid var(--line); padding-left: 9px; }
 .cell.ok { border-left-color: var(--ok); }
 .cell.warn { border-left-color: var(--warn); }
@@ -170,7 +186,6 @@ body {
 .cell.ok .ref b { color: var(--ok); font-weight: 600; }
 .cell.warn .ref b { color: var(--warn); font-weight: 600; }
 
-@media (min-width: 1500px) { .cells { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 
 @media (max-width: 860px) {
   html, body { height: auto; }
@@ -214,11 +229,18 @@ body {
           <button type="button" id="core-spil" data-val="spil">Spil (kolom)</button>
         </div>
       </div>
+      <div class="optrow">
+        <span id="lbl-mat">Treden</span>
+        <div class="seg" role="group" aria-labelledby="lbl-mat" data-key="treadMat">
+          <button type="button" id="mat-staal" data-val="staal">Staal</button>
+          <button type="button" id="mat-hout" data-val="hout">Eiken</button>
+        </div>
+      </div>
     </section>
 
     <section class="group" id="g-detail">
       <h2>Uitvoering</h2>
-      <p class="note">Volgens de constructeur: bomen van strip 12×250 (breedte haaks op de helling), treden samengesteld uit staal 12 mm met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Verder handregel buis Ø42,4, knieregel buis Ø33,7, balusters plat 60×12 en één antislipstrook per trede.</p>
+      <p class="note">Volgens de constructeur: bomen van strip 12×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm, eiken treden zijn massief. Verder handregel buis Ø42,4, balusters plat 60×12 met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
     </section>
 
     <section class="group" id="g-kolom">
@@ -264,13 +286,20 @@ body {
         <button type="button" id="view-front" data-val="front">Voor</button>
       </div>
       <div class="export" id="export" hidden>
-        <button type="button" id="btn-ifc" data-kind="all" title="Trap met kolom, HEA160 en hoeklijn onder de vloer; zonder de vloer">IFC compleet</button>
-        <button type="button" id="btn-ifc-stair" data-kind="stair" title="Alleen de trap, zonder het bestaande staal: kolom, HEA160 en hoeklijn onder de vloer">IFC alleen trap</button>
-        <button type="button" id="btn-ifc-frame" data-kind="frame" title="Systeemlijnen van de trap uit het rekenmodel, als IFC-analysemodel">IFC draadmodel trap</button>
-        <button type="button" id="btn-dxf-3d" data-kind="dxf3d" title="3D-model van alleen de trap als DXF (3DFACE), in mm, een laag per onderdeel">DXF 3D trap</button>
-        <button type="button" id="btn-dxf-3d-all" data-kind="dxf3dall" title="3D-model met kolom, HEA160 en hoeklijn onder de vloer als DXF (3DFACE), in mm">DXF 3D compleet</button>
-        <button type="button" id="btn-dxf-wire" data-kind="dxfwire" title="Uitgebreid draadmodel: lijnen en punten van alle onderdelen, een laag per onderdeel, in mm">DXF draadmodel uitgebreid</button>
-        <button type="button" id="btn-dxf-frame" data-kind="dxf" title="Systeemlijnen van de trap uit het rekenmodel als 3D-lijnen in DXF, in mm, een laag per onderdeel">DXF draadmodel trap</button>
+        <details id="export-menu">
+          <summary>Exporteren</summary>
+          <div class="menu">
+            <span class="grp">IFC</span>
+            <button type="button" id="btn-ifc" data-kind="all" title="Trap met kolom, HEA160 en hoeklijn onder de vloer; zonder de vloer">Compleet</button>
+            <button type="button" id="btn-ifc-stair" data-kind="stair" title="Alleen de trap, zonder het bestaande staal: kolom, HEA160 en hoeklijn onder de vloer">Alleen trap</button>
+            <button type="button" id="btn-ifc-frame" data-kind="frame" title="Systeemlijnen van de trap als IFC-analysemodel">Draadmodel trap</button>
+            <span class="grp">DXF</span>
+            <button type="button" id="btn-dxf-3d" data-kind="dxf3d" title="3D-model van alleen de trap als DXF (3DFACE), in mm, een laag per onderdeel">3D trap</button>
+            <button type="button" id="btn-dxf-3d-all" data-kind="dxf3dall" title="3D-model met kolom, HEA160 en hoeklijn onder de vloer als DXF (3DFACE), in mm">3D compleet</button>
+            <button type="button" id="btn-dxf-wire" data-kind="dxfwire" title="Uitgebreid draadmodel: lijnen en punten van alle onderdelen, een laag per onderdeel, in mm">Draadmodel uitgebreid</button>
+            <button type="button" id="btn-dxf-frame" data-kind="dxf" title="Systeemlijnen van de trap als 3D-lijnen in DXF, in mm, een laag per onderdeel">Draadmodel trap</button>
+          </div>
+        </details>
         <p id="ifc-status" role="status"></p>
       </div>
       <p class="hint" id="hint">Slepen draait · scrollen of knijpen zoomt · rechtermuisknop verschuift</p>
@@ -311,17 +340,17 @@ const TIE = { h: 100, b: 100, w: 8 };
 // Plaat van een koppeling op de kolom: zo breed als de kolom, met links en rechts een anker op halve hoogte
 const CP = { w: 250, h: 200, t: 12, a: 90 }; // a: halve hartafstand van de ankers
 const TREAD = { t: 12, wIn: 150, wOut: 250 }; // trede samengesteld uit staal 12 mm; breedte haaks op de neus bij de binnen- en de buitenboom
-const KNEE = 33.7;      // knieregel, buis (mm)
+const BAL = { w: 60, gap: 100 }; // baluster plat 60x12; grootste vrije opening (Bbl art. 4.22: bol van 0,1 m)
 const TUBE = 42.4;      // handregel, buis (mm)
-const STATE_V = 9;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
+const STATE_V = 10;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
 const STEP = 2.5 * DEG; // facetgrootte van gebogen vlakken
 
 // Parameters in mm en graden.
 const P = {
   rOut: 1600, rIn: 400, H: 3750, N: 18, sweep: 270, start: 0,
   dir: 1, core: 'wang',
-  loop: 400, t: 40, rail: 1000, knee: 500, boomOut: 250, boomIn: 250,
-  risers: false, landing: true, floorGlass: false, railOut: true, railIn: true, showLoop: true,
+  loop: 400, t: 40, rail: 1000, boomOut: 250, boomIn: 250, treadMat: 'staal',
+  risers: false, landing: true, floorGlass: false, railOut: true, railIn: true, showLoop: false,
   column: true, ties: true, tieLow: false, tieHigh: true, colX: 171, colY: 158, floorT: 330,
   use: 'vlucht',
 };
@@ -346,11 +375,10 @@ const FIELDS = [
   { k: 'N',     g: 'g-maat',   label: 'Aantal optreden',            unit: 'st', min: 3,   max: 60,   step: 1 },
   { k: 'sweep', g: 'g-maat',   label: 'Draaihoek',                  unit: '°',  min: 30,  max: 900,  step: 5 },
   { k: 'start', g: 'g-maat',   label: 'Starthoek (0° = boven)',     unit: '°',  min: 0,   max: 355,  step: 5 },
-  { k: 't',     g: 'g-detail', label: 'Hoogte trede (staal)',       unit: 'mm', min: 20,  max: 200,  step: 1 },
+  { k: 't',     g: 'g-detail', label: 'Hoogte trede',               unit: 'mm', min: 20,  max: 200,  step: 1 },
   { k: 'boomOut', g: 'g-detail', label: 'Breedte strip buitenboom', unit: 'mm', min: 150, max: 600,  step: 10 },
   { k: 'boomIn',  g: 'g-detail', label: 'Breedte strip binnenboom', unit: 'mm', min: 150, max: 600,  step: 10 },
   { k: 'rail',  g: 'g-detail', label: 'Leuninghoogte',              unit: 'mm', min: 800, max: 1200, step: 10 },
-  { k: 'knee',  g: 'g-detail', label: 'Hoogte knieregel',           unit: 'mm', min: 200, max: 900,  step: 10 },
   { k: 'colX',  g: 'g-kolom',  label: 'Hart kolom tot hart trap, langs vloerrand', unit: 'mm', min: 125, max: 1000, step: 1 },
   { k: 'colY',  g: 'g-kolom',  label: 'Hart kolom tot hart trap, haaks op vloerrand', unit: 'mm', min: 125, max: 1000, step: 1 },
   { k: 'floorT', g: 'g-kolom', label: 'Dikte vloeropbouw',          unit: 'mm', min: 100, max: 600,  step: 10 },
@@ -451,7 +479,10 @@ function renderChecks(d) {
   };
   const n = NORM[P.use] || NORM.woon;
   const side = Math.min(d.rl - d.rIn, d.rOut - d.rl);
-  $('norm-note').textContent = `Bbl tabel 4.26, nieuwbouw: ${n.label}. Toets altijd aan de officiële tekst.`;
+  const gaps = [];
+  if (P.railOut) gaps.push({ side: 'buiten', ...balusterLayout(d, d.rOut + WT + 6) });
+  if (P.railIn && !d.spil) gaps.push({ side: 'binnen', ...balusterLayout(d, d.rIn - WT - 6) });
+  $('norm-note').textContent = `Bbl tabel 4.26 en art. 4.21–4.22, nieuwbouw: ${n.label}. Toets altijd aan de officiële tekst.`;
   $('cells').innerHTML = [
     cell('Optrede', nl(d.h, 1), 'mm', `max. ${n.riser}`, d.h <= n.riser + 0.05),
     cell('Aantrede op looplijn', nl(d.going), 'mm', `min. ${n.going} · op r = ${nl(d.rl)}`, d.going >= n.going - 0.5),
@@ -463,6 +494,11 @@ function renderChecks(d) {
     cell('Hoogte trap', nl(d.H), 'mm', `max. ${nl(NORM_RISE)} zonder bordes`, d.H <= NORM_RISE),
     cell('Trapformule 2·O + A', nl(d.formula), 'mm', `vuistregel 570 tot 630 · helling ${nl(d.pitch, 1)}°`, d.formula >= 569.5 && d.formula <= 630.5),
     cell('Hoek per trede', nl(d.dA / DEG, 1), '°', `${d.nT} treden · binnenzijde ${nl(d.goingIn)} mm`, null),
+    cell('Leuninghoogte', nl(d.rail), 'mm', `min. 850 · boven de tredeneuzen`, d.rail >= 850),
+    gaps.length
+      ? cell('Opening tussen balusters', nl(Math.max(...gaps.map(g => g.gap))), 'mm',
+          `max. ${BAL.gap} (bol 0,1 m) · ${gaps.map(g => `${g.side} ${g.count} st.`).join(', ')}`, Math.max(...gaps.map(g => g.gap)) <= BAL.gap)
+      : cell('Opening tussen balusters', 'n.v.t.', '', 'geen leuning', null),
   ].join('');
 }
 
@@ -736,6 +772,18 @@ function tieLayout(d) {
   return tieCandidates(d).filter(t => t.ok && (t.low ? P.tieLow : P.tieHigh)).map((t, k) => ({ ...t, i: k + 1 }));
 }
 
+// Balusters gelijkmatig over de leuning op straal r, zo dat de vrije opening tussen twee balusters (koorde
+// min de breedte van 60 mm) hoogstens BAL.gap - 5 mm is. Bbl art. 4.22: geen bol van meer dan 0,1 m.
+function balusterLayout(d, r) {
+  const e = 45 / r, span = Math.max(0, d.sweep - 2 * e), target = BAL.gap - 5;
+  const gapOf = n => 2 * r * Math.sin(span / n / 2) - BAL.w;
+  let n = Math.max(1, Math.ceil(r * span / (BAL.w + target)));
+  while (gapOf(n) > target) n++;
+  const fs = [];
+  for (let k = 0; k <= n; k++) fs.push(e + span * k / n);
+  return { fs, gap: gapOf(n), count: n + 1 };
+}
+
 // Plattegrond van trede i: de voorkant ligt op de radiaal van de tredeneus, de achterkant is recht en de
 // breedte haaks op de voorkant loopt van TREAD.wIn bij de binnenboom tot TREAD.wOut bij de buitenboom; de
 // zijkanten volgen de bomen. outline is de omtrek, back de achterplaat (12 mm), beide als [x, z].
@@ -802,7 +850,7 @@ function buildModel(d) {
     return m;
   };
 
-  // Treden: samengesteld uit staal 12 mm, met een bovenplaat en een voor- en achterplaat
+  // Treden: samengesteld uit staal 12 mm (bovenplaat, voor- en achterplaat) of massief eiken
   const ties = tieLayout(d);
   // Raakt een onderdeel bij straal r en hoek f (halve breedte halfW, onderkant yBot) een koppeling?
   const onTie = (r, f, halfW, yBot) => ties.some(t => {
@@ -815,8 +863,9 @@ function buildModel(d) {
     const f0 = (i - 1) * d.dA, f1 = i * d.dA, top = i * d.h, under = top - d.t;
     const tp = treadPlan(d, B, i);
     part('IfcMember', 'Trede ' + nr(i), 'USERDEFINED', 'Trede');
-    add(prismGeom(tp.outline, top - TREAD.t, top), mats.steel);                 // bovenplaat
-    if (d.t > TREAD.t + 1) {
+    if (P.treadMat === 'hout') add(prismGeom(tp.outline, under, top), mats.wood);  // massief eiken
+    else add(prismGeom(tp.outline, top - TREAD.t, top), mats.steel);             // bovenplaat
+    if (P.treadMat !== 'hout' && d.t > TREAD.t + 1) {
       slat(f0, d.rIn, d.rOut, under, top - TREAD.t, 0, TREAD.t, mats.steel);    // voorplaat onder de neus
       add(prismGeom(tp.back, under, top - TREAD.t), mats.steel);               // achterplaat
     }
@@ -829,7 +878,7 @@ function buildModel(d) {
     part('IfcCovering', 'Antislip ' + nr(i), 'USERDEFINED', 'Antislipstrook');
     slat(f0, d.rIn + 40, d.rOut - 40, top - 2, top + 2, 30, 50, mats.rubber);
     part('IfcMember', 'Stootbord ' + nr(i), 'USERDEFINED', 'Stootbord');
-    if (P.risers && d.h - d.t > 5) slat(f0, d.rIn, d.rOut, (i - 1) * d.h, under, TREAD.t, TREAD.t + 12, mats.steel);
+    if (P.risers && d.h - d.t > 5) slat(f0, d.rIn, d.rOut, (i - 1) * d.h, under, TREAD.t, TREAD.t + 12, P.treadMat === 'hout' ? mats.wood : mats.steel);
     part(null);
     if (P.showLoop) {
       add(B.sector(d.rl - 7, d.rl + 7, f0, f1, () => top + 3, () => top + 5), mats.loop, false);
@@ -912,17 +961,10 @@ function buildModel(d) {
     for (let j = 0; j <= n; j++) { const f = d.sweep * j / n; pts.push(B.pt(r, f, yRail(f))); }
     part('IfcRailing', 'Handregel ' + side, 'HANDRAIL');
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 3, TUBE / 2, 12), mats.steel);
-    // Knieregel: buis evenwijdig aan de handregel, op P.knee boven de lijn door de tredeneuzen
-    const kp = [];
-    for (let j = 0; j <= n; j++) { const f = d.sweep * j / n; kp.push(B.pt(r, f, d.yN(f) + P.knee)); }
-    part('IfcRailing', 'Knieregel ' + side, 'GUARDRAIL');
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(kp), n * 3, KNEE / 2, 12), mats.steel);
-    const e = 45 / r; // eindbalusters net binnen het einde van de boom
-    for (let k = 0; k <= d.nT; k++) {
-      const f = Math.min(d.sweep - e, Math.max(e, k * d.dA));
+    balusterLayout(d, r).fs.forEach((f, k) => {
       part('IfcMember', 'Baluster ' + side + ' ' + nr(k + 1), 'POST');
-      slat(f, r - 6, r + 6, footY(r, f, side, Math.max(bm.bot(f), bm.top(f) - 120)), yRail(f), -30, 30, mats.steel);
-    }
+      slat(f, r - 6, r + 6, footY(r, f, side, Math.max(bm.bot(f), bm.top(f) - 120)), yRail(f), -BAL.w / 2, BAL.w / 2, mats.steel);
+    });
   };
   if (P.railOut) railing(d.rOut + WT + 6, bOut, 'buiten');
   if (P.railIn && !d.spil) railing(d.rIn - WT - 6, bIn, 'binnen');
@@ -1087,7 +1129,9 @@ function buildFrame() {
     const a = nodes[si], b = nodes[so];
     const ni = raw(a[0], y, a[2]), no = raw(b[0], y, b[2]);
     els.push({ i: ni, j: no, name: 'Trede ' + nr(k + 1),
-      prof: { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
+      prof: P.treadMat === 'hout'
+        ? { name: `Trede eiken ${d.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'massief eiken; gemiddelde breedte' }
+        : { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
     for (const [sn, tn] of [[si, ni], [so, no]]) {
       els.push({ i: sn, j: tn, name: 'Verbinding trede ' + nr(k + 1), rigid: true,
         prof: { name: 'Verbinding trede-boom (star)', x: WT, y: 60, note: 'las of voetplaatje tussen trede en boom' } });
@@ -1287,14 +1331,14 @@ function buildIfcFrame(fileName = 'wenteltrap-draadmodel.ifc') {
   }
 
   // Profielen en materialen
-  const steel = E("IFCMATERIAL('Staal',$,$)");
+  const steel = E("IFCMATERIAL('Staal',$,$)"), oak = E("IFCMATERIAL('Eiken',$,$)");
   const sets = new Map();
   const profileSet = pr => {
     if (sets.has(pr.name)) return sets.get(pr.name);
     const def = pr.hollow
       ? E(`IFCRECTANGLEHOLLOWPROFILEDEF(.AREA.,${S(pr.name)},$,${R(pr.x)},${R(pr.y)},${R(pr.w)},$,$)`)
       : E(`IFCRECTANGLEPROFILEDEF(.AREA.,${S(pr.name)},$,${R(pr.x)},${R(pr.y)})`);
-    const mat = steel;
+    const mat = /eiken/.test(pr.name) ? oak : steel;
     const set = { id: E(`IFCMATERIALPROFILESET(${S(pr.name)},${pr.note ? S(pr.note) : '$'},(${E(`IFCMATERIALPROFILE(${S(pr.name)},$,${mat},${def},$,$)`)}),$)`), members: [] };
     sets.set(pr.name, set);
     return set;
@@ -1395,7 +1439,7 @@ function buildDxfWireframe() {
     ['TREDE_HARTLIJN', 2], ['TREDE_OMTREK_ONDERKANT', 42], ['TREDE_OPLEGGING', 30],
     ['KOKER_HARTLIJN', 1], ['KOKER_KNOOP', 1], ['VERBINDING_KOKER_BOOM', 6],
     ['KOLOMPLAAT', 8], ['ANKERS', 1], ['VOETPLAAT', 8], ['HOEKLIJN_BOVENAAN', 8], ['OPSTAND', 8],
-    ['HANDREGEL', 9], ['KNIEREGEL', 9], ['BALUSTERS', 9],
+    ['HANDREGEL', 9], ['BALUSTERS', 9],
     ['STEUNPUNT_VOETPLAAT', 3], ['STEUNPUNT_HOEKLIJN', 3], ['STEUNPUNT_KOLOM', 3],
     ['BESTAAND_KOLOM_HARTLIJN', 252], ['BESTAAND_HEA160_HARTLIJN', 252],
   ];
@@ -1457,7 +1501,6 @@ function buildDxfWireframe() {
     for (const [r, on] of [[d.rOut + WT + 6, P.railOut], [d.rIn - WT - 6, P.railIn]]) {
       if (!on) continue;
       curve('HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep);
-      curve('KNIEREGEL', f => P3(r, f, d.yN(f) + P.knee), 0, d.sweep);
     }
     // Steunpunten: bomen op de voetplaten en tegen de hoeklijn
     point('STEUNPUNT_VOETPLAAT', P3(rI, 0, BASE_T - SUP_DROP)); point('STEUNPUNT_VOETPLAAT', P3(rO, 0, BASE_T - SUP_DROP));
@@ -1526,7 +1569,7 @@ async function exportIfc(kind) {
   const status = $('ifc-status');
   if (!renderer) return;
   update(); // het model moet overeenkomen met de ingevulde waarden
-  const name = `wenteltrap-R${Math.round(derive().rOut)}` + (kind === 'stair' || kind === 'dxf3d' ? '-trap'
+  const name = `wenteltrap-R${Math.round(derive().rOut)}-${P.treadMat === 'hout' ? 'eiken' : 'staal'}` + (kind === 'stair' || kind === 'dxf3d' ? '-trap'
     : kind === 'frame' || kind === 'dxf' ? '-draadmodel' : kind === 'dxfwire' ? '-draadmodel-uitgebreid' : kind === 'dxf3dall' ? '-compleet' : '');
   const ext = /^dxf/.test(kind) ? '.dxf' : '.ifc';
   const text = kind === 'dxf' ? buildDxfFrame() : kind === 'dxfwire' ? buildDxfWireframe() : kind === 'dxf3d' ? buildDxf3d(true) : kind === 'dxf3dall' ? buildDxf3d(false) : kind === 'frame' ? buildIfcFrame(name + ext) : buildIfc(kind === 'stair', name + ext);
@@ -1574,7 +1617,7 @@ function start(saved) {
   update();
   if (renderer) { resize(); setView(view); }
   // De exportknop verschijnt alleen waar de viewer bestanden kan opslaan.
-  for (const b of $('export').querySelectorAll('button')) b.addEventListener('click', () => exportIfc(b.dataset.kind));
+  for (const b of $('export').querySelectorAll('button')) b.addEventListener('click', () => { $('export-menu').open = false; exportIfc(b.dataset.kind); });
   if (renderer && window.claude && window.claude.use) {
     window.claude.use('downloads').then(ns => { if (ns) { downloads = ns; $('export').hidden = false; } }, () => {});
   } else if (renderer) {

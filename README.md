@@ -43,8 +43,9 @@ Volgens de controle door de constructeur:
   de bovenste trede op vloerhoogte.
 - Bomen van strip 12x250; de 250 is de breedte haaks op de helling, verticaal gemeten is de strip breder.
 - Treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, gemeten haaks op de
-  tredeneus, in twee uitvoeringen: samengesteld uit staal 12 mm (bovenplaat met voor- en achterplaat) of
-  massief eiken. Een antislipstrook per trede.
+  tredeneus, in twee uitvoeringen: samengesteld uit staal 12 mm (bovenplaat met voor- en achterplaat), of
+  eiken op een stalen strip van 12 mm, waarbij het eiken met een neusje over de kop van de strip valt zodat
+  de trede van voren dikker oogt. Een antislipstrook per trede.
 - Console koker 100x100x8, haaks uit de kolom KK250/10 onder de trap door tot aan de buitenboom, op een
   plaat van 250x200 met twee ankers. Standaard alleen de bovenste console.
 - Handregel buis 42,4 mm op 1000 mm boven de tredeneuzen, balusters plat 60x12, gelijkmatig verdeeld met

@@ -240,7 +240,7 @@ body {
 
     <section class="group" id="g-detail">
       <h2>Uitvoering</h2>
-      <p class="note">Volgens de constructeur: bomen van strip 12×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm, eiken treden zijn massief. Verder handregel buis Ø42,4, balusters plat 60×12 met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
+      <p class="note">Volgens de constructeur: bomen van strip 12×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm. Eiken treden liggen op een stalen strip van 12 mm; het eiken valt met een neusje over de kop van de strip, zodat de trede van voren dikker oogt. Verder handregel buis Ø42,4, balusters plat 60×12 met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
     </section>
 
     <section class="group" id="g-kolom">
@@ -339,7 +339,7 @@ const TOPL = { a: 100, t: 10 };            // hoeklijn bovenaan: L100x100x10
 const TIE = { h: 100, b: 100, w: 8 };
 // Plaat van een koppeling op de kolom: zo breed als de kolom, met links en rechts een anker op halve hoogte
 const CP = { w: 250, h: 200, t: 12, a: 90 }; // a: halve hartafstand van de ankers
-const TREAD = { t: 12, wIn: 150, wOut: 250 }; // trede samengesteld uit staal 12 mm; breedte haaks op de neus bij de binnen- en de buitenboom
+const TREAD = { t: 12, wIn: 150, wOut: 250, nose: 20 }; // trede: staal 12 mm; breedte haaks op de neus bij de binnen- en de buitenboom; neusje van de eiken trede
 const BAL = { w: 60, gap: 100 }; // baluster plat 60x12; grootste vrije opening (Bbl art. 4.22: bol van 0,1 m)
 const TUBE = 42.4;      // handregel, buis (mm)
 const STATE_V = 10;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
@@ -405,6 +405,7 @@ function derive() {
     pitch: Math.atan2(h, going) / DEG,
     headroom: P.sweep > 360 ? (2 * Math.PI / dA) * h - P.t : null,
     a0: P.start * DEG, dir: P.dir, H: P.H, t: P.t, rail: P.rail,
+    tTot: P.t + (P.treadMat === 'hout' ? TREAD.t : 0),   // eiken op een stalen strip: strip eronder
     yN: f => Math.min(P.H, h * (f / dA + 1)), // lijn door de tredeneuzen, vlak boven de bovenste trede
   };
 }
@@ -689,7 +690,7 @@ const nr = i => String(i).padStart(2, '0');
 const boomVert = (d, width, r) => width / Math.cos(Math.atan2(d.h, r * d.dA));
 function boomLines(d, width, r) {
   const hgt = boomVert(d, width, r);
-  const off = (hgt - d.h - d.t) / 2;
+  const off = (hgt - d.h - d.tTot) / 2;
   return {
     top: f => Math.min(d.H, d.yN(f) + off),
     bot: f => Math.max(BASE_T - SUP_DROP, d.yN(f) + off - hgt),
@@ -723,7 +724,7 @@ function tieCandidates(d) {
   const c = u.clone().multiplyScalar(P.colX).add(t.clone().multiplyScalar(P.colY));
   const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;   // hart van de binnen- en de buitenboom
   // Onderkant van trede i: de onderkant van de stalen trede
-  const under = i => i * d.h - d.t;
+  const under = i => i * d.h - d.tTot;
   const out = [];
   for (const nv of [u.clone().negate(), t.clone().negate(), u.clone(), t.clone()]) {
     const tie = { c: [c.x, c.z], n: [nv.x, nv.z], s: [nv.z, -nv.x] };
@@ -787,8 +788,9 @@ function balusterLayout(d, r) {
 // Plattegrond van trede i: de voorkant ligt op de radiaal van de tredeneus, de achterkant is recht en de
 // breedte haaks op de voorkant loopt van TREAD.wIn bij de binnenboom tot TREAD.wOut bij de buitenboom; de
 // zijkanten volgen de bomen. outline is de omtrek, back de achterplaat (12 mm), beide als [x, z].
-function treadPlan(d, B, i) {
+function treadPlan(d, B, i, lip = 0) {
   const f0 = (i - 1) * d.dA;
+  const sIn = Math.asin(Math.min(0.95, lip / d.rIn)), sOut = Math.asin(Math.min(0.95, lip / d.rOut));
   const aIn = Math.asin(Math.min(0.95, TREAD.wIn / d.rIn)), aOut = Math.asin(Math.min(0.95, TREAD.wOut / d.rOut));
   const xz = (r, f) => { const q = B.pt(r, f, 0); return [q.x, q.z]; };
   const arc = (r, fa, fb) => {
@@ -796,7 +798,7 @@ function treadPlan(d, B, i) {
     for (let k = 0; k <= n; k++) out.push(xz(r, fa + (fb - fa) * k / n));
     return out;
   };
-  const outline = [...arc(d.rOut, f0, f0 + aOut), ...arc(d.rIn, f0 + aIn, f0)];
+  const outline = [...arc(d.rOut, f0 + sOut, f0 + aOut), ...arc(d.rIn, f0 + aIn, f0 + sIn)];
   const bo = xz(d.rOut, f0 + aOut), bi = xz(d.rIn, f0 + aIn);
   // Achterplaat: 12 mm naar voren vanaf de achterkant
   const ex = bi[0] - bo[0], ez = bi[1] - bo[1], L = Math.hypot(ex, ez);
@@ -804,7 +806,7 @@ function treadPlan(d, B, i) {
   const fi = xz((d.rIn + d.rOut) / 2, f0);
   if ((fi[0] - bo[0]) * nx + (fi[1] - bo[1]) * nz < 0) { nx = -nx; nz = -nz; }
   const back = [bo, bi, [bi[0] + nx * TREAD.t, bi[1] + nz * TREAD.t], [bo[0] + nx * TREAD.t, bo[1] + nz * TREAD.t]];
-  return { f0, aIn, aOut, outline, back, bi, bo };
+  return { f0, aIn, aOut, outline, back, bi, bo, lip: [xz(d.rOut, f0), xz(d.rOut, f0 + sOut), xz(d.rIn, f0 + sIn), xz(d.rIn, f0)] };
 }
 
 // Prisma uit een veelhoek in de plattegrond ([x, z]-punten), van hoogte y0 tot y1
@@ -860,10 +862,18 @@ function buildModel(d) {
     return Math.abs(g - f) * r < halfW + TIE.b / 2 && t.y + TIE.h / 2 > yBot;
   });
   for (let i = 1; i <= d.nT; i++) {
-    const f0 = (i - 1) * d.dA, f1 = i * d.dA, top = i * d.h, under = top - d.t;
+    const f0 = (i - 1) * d.dA, f1 = i * d.dA, top = i * d.h, under = top - d.tTot;
     const tp = treadPlan(d, B, i);
     part('IfcMember', 'Trede ' + nr(i), 'USERDEFINED', 'Trede');
-    if (P.treadMat === 'hout') add(prismGeom(tp.outline, under, top), mats.wood);  // massief eiken
+    if (P.treadMat === 'hout') {
+      // Eiken op een stalen strip van 12 mm. De strip ligt TREAD.nose achter de neus; daar loopt het eiken
+      // als neusje omlaag over de kop van de strip, zodat de trede van voren dikker oogt.
+      const ts = treadPlan(d, B, i, TREAD.nose);
+      add(prismGeom(tp.outline, top - d.t, top), mats.wood);
+      add(prismGeom(ts.lip, under, top - d.t), mats.wood);
+      part('IfcPlate', 'Tredestrip ' + nr(i), 'SHEET');
+      add(prismGeom(ts.outline, under, top - d.t), mats.steel);   // de voetplaatjes hieronder horen bij de strip
+    }
     else add(prismGeom(tp.outline, top - TREAD.t, top), mats.steel);             // bovenplaat
     if (P.treadMat !== 'hout' && d.t > TREAD.t + 1) {
       slat(f0, d.rIn, d.rOut, under, top - TREAD.t, 0, TREAD.t, mats.steel);    // voorplaat onder de neus
@@ -878,7 +888,7 @@ function buildModel(d) {
     part('IfcCovering', 'Antislip ' + nr(i), 'USERDEFINED', 'Antislipstrook');
     slat(f0, d.rIn + 40, d.rOut - 40, top - 2, top + 2, 30, 50, mats.rubber);
     part('IfcMember', 'Stootbord ' + nr(i), 'USERDEFINED', 'Stootbord');
-    if (P.risers && d.h - d.t > 5) slat(f0, d.rIn, d.rOut, (i - 1) * d.h, under, TREAD.t, TREAD.t + 12, P.treadMat === 'hout' ? mats.wood : mats.steel);
+    if (P.risers && d.h - d.tTot > 5) slat(f0, d.rIn, d.rOut, (i - 1) * d.h, under, TREAD.t, TREAD.t + 12, P.treadMat === 'hout' ? mats.wood : mats.steel);
     part(null);
     if (P.showLoop) {
       add(B.sector(d.rl - 7, d.rl + 7, f0, f1, () => top + 3, () => top + 5), mats.loop, false);
@@ -1125,12 +1135,12 @@ function buildFrame() {
 
   // Treden: staaf van boom tot boom door het hart van de trede, op halve hoogte, star aan de bomen
   plans.forEach((p, k) => {
-    const y = (k + 1) * d.h - d.t / 2, si = inner.at(tIn(p)), so = outer.at(tOut(p));
+    const y = (k + 1) * d.h - d.tTot / 2, si = inner.at(tIn(p)), so = outer.at(tOut(p));
     const a = nodes[si], b = nodes[so];
     const ni = raw(a[0], y, a[2]), no = raw(b[0], y, b[2]);
     els.push({ i: ni, j: no, name: 'Trede ' + nr(k + 1),
       prof: P.treadMat === 'hout'
-        ? { name: `Trede eiken ${d.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'massief eiken; gemiddelde breedte' }
+        ? { name: `Trede eiken ${d.t} mm op strip ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.tTot, note: 'eiken op een stalen strip; gemiddelde breedte' }
         : { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
     for (const [sn, tn] of [[si, ni], [so, no]]) {
       els.push({ i: sn, j: tn, name: 'Verbinding trede ' + nr(k + 1), rigid: true,
@@ -1289,7 +1299,7 @@ function buildIfc(stairOnly = false, fileName = 'wenteltrap.ifc') {
   pset('Uitgangspunten', [
     prop('StraalTreden', 'IFCLENGTHMEASURE', d.rOut), prop('BinnenstraalTreden', 'IFCLENGTHMEASURE', d.rIn),
     prop('Verdiepingshoogte', 'IFCLENGTHMEASURE', d.H), prop('DraaihoekGraden', 'IFCREAL', P.sweep),
-    prop('LooplijnStraal', 'IFCLENGTHMEASURE', d.rl), prop('Tredendikte', 'IFCLENGTHMEASURE', d.t),
+    prop('LooplijnStraal', 'IFCLENGTHMEASURE', d.rl), prop('Tredendikte', 'IFCLENGTHMEASURE', d.tTot),
   ]);
 
   return finish();
@@ -1461,7 +1471,7 @@ function buildDxfWireframe() {
     // Treden: hartlijn van boom tot boom, omtrek aan de onderkant, opleggingen op de bomen (voor, midden, achter)
     const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;
     for (let i = 1; i <= d.nT; i++) {
-      const tp = treadPlan(d, B, i), yu = i * d.h - d.t, ym = i * d.h - d.t / 2;
+      const tp = treadPlan(d, B, i), yu = i * d.h - d.tTot, ym = i * d.h - d.tTot / 2;
       const fIn = tp.f0 + Math.asin(Math.min(0.95, TREAD.wIn / 2 / rI)), fOut = tp.f0 + Math.asin(Math.min(0.95, TREAD.wOut / 2 / rO));
       line('TREDE_HARTLIJN', P3(rI, fIn, ym), P3(rO, fOut, ym));
       const o = tp.outline.map(([x, z]) => [x, -z, yu]);

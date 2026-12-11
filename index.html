@@ -1106,9 +1106,10 @@ function buildFrame() {
   if (d.spil) return null;
   const B = makeBuilder(d);
   const nodes = [], els = [];
-  // Elke knoop bestaat één keer: een nieuw punt binnen SNAP mm van een bestaande knoop wordt die knoop, zodat
-  // alle lijnen exact in dezelfde punten aansluiten en er geen bijna-dubbele knopen ontstaan.
-  const SNAP = 10;
+  // Elke knoop bestaat één keer: een nieuw punt binnen SNAP mm van een bestaande knoop wordt die knoop. Zo
+  // sluiten alle lijnen exact in dezelfde punten aan en is geen staaf korter dan SNAP; rekenpakketten voegen
+  // knopen die dichter bij elkaar liggen anders zelf samen, met staven van lengte nul als gevolg.
+  const SNAP = 50, MAXSEG = 250;
   const raw = (x, y, z) => {
     for (let k = 0; k < nodes.length; k++) {
       const q = nodes[k];
@@ -1126,37 +1127,38 @@ function buildFrame() {
   const tIn = p => p.f0 + Math.asin(Math.min(0.95, TREAD.wIn / 2 / rI));
   const tOut = p => p.f0 + Math.asin(Math.min(0.95, TREAD.wOut / 2 / rO));
 
-  // Een boom: strip langs de schroeflijn, met knopen per halve trede, bij de treden en bij de consoles
+  // Een boom: strip langs de schroeflijn met knopen bij de treden en de consoles; daartussen extra knopen
+  // zodat geen stuk langer is dan MAXSEG. Aansluitpunten binnen SNAP van elkaar worden één knoop.
   const stringer = (r, width, extra, name) => {
     const bm = boomLines(d, width, r);
-    const fs = [];
-    for (let j = 0; j <= 2 * d.nT; j++) fs.push(j * d.dA / 2);
-    for (const f of extra) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) * r > SNAP)) fs.push(f);
+    const fs = [0, d.sweep];
+    for (const f of [...extra].sort((a, b) => a - b)) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) * r > SNAP)) fs.push(f);
     fs.sort((a, b) => a - b);
-    const last = fs.length - 1;
-    const ids = fs.map((f, k) => node(r, f, k === 0 ? -SUP_DROP : k === last ? d.H - SUP_DROP : (bm.bot(f) + bm.top(f)) / 2));
+    const all = [];
+    for (let k = 0; k < fs.length - 1; k++) {
+      const n = Math.max(1, Math.ceil((fs[k + 1] - fs[k]) * r / MAXSEG));
+      for (let j = 0; j < n; j++) all.push(fs[k] + (fs[k + 1] - fs[k]) * j / n);
+    }
+    all.push(d.sweep);
+    const last = all.length - 1;
+    const ids = all.map((f, k) => node(r, f, k === 0 ? -SUP_DROP : k === last ? d.H - SUP_DROP : (bm.bot(f) + bm.top(f)) / 2));
     const prof = { name: `Strip ${WT}x${width}`, x: WT, y: width, note: 'breedte haaks op de helling' };
     for (let k = 0; k < last; k++) if (ids[k] !== ids[k + 1]) els.push({ i: ids[k], j: ids[k + 1], name, prof });
-    const at = f => ids[fs.reduce((best, g, k) => (Math.abs(g - f) < Math.abs(fs[best] - f) ? k : best), 0)];
+    const at = f => ids[all.reduce((best, g, k) => (Math.abs(g - f) < Math.abs(all[best] - f) ? k : best), 0)];
     return { ids, at };
   };
   const inner = stringer(rI, P.boomIn, [...ties.map(t => t.fIn), ...plans.map(tIn)], 'Binnenboom');
   const outer = stringer(rO, P.boomOut, [...ties.map(t => t.fOut), ...plans.map(tOut)], 'Buitenboom');
 
-  // Treden: staaf van boom tot boom door het hart van de trede, op halve hoogte, star aan de bomen
+  // Treden: staaf van boom tot boom door het hart van de trede, rechtstreeks tussen de knopen op de hartlijn
+  // van de bomen. Dat de trede hoger ligt dan die hartlijn, is een excentriciteit die de constructeur zelf
+  // kan opgeven; zo ontstaan geen korte tussenstaafjes.
   plans.forEach((p, k) => {
-    const y = (k + 1) * d.h - d.tTot / 2, si = inner.at(tIn(p)), so = outer.at(tOut(p));
-    const a = nodes[si], b = nodes[so];
-    const ni = raw(a[0], y, a[2]), no = raw(b[0], y, b[2]);
-    els.push({ i: ni, j: no, name: 'Trede ' + nr(k + 1),
+    const si = inner.at(tIn(p)), so = outer.at(tOut(p));
+    els.push({ i: si, j: so, name: 'Trede ' + nr(k + 1),
       prof: P.treadMat === 'hout'
         ? { name: `Trede eiken ${d.t} mm op strip ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.tTot, note: 'eiken op een stalen strip; gemiddelde breedte' }
         : { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
-    for (const [sn, tn] of [[si, ni], [so, no]]) {
-      if (sn === tn) continue;
-      els.push({ i: sn, j: tn, name: 'Verbinding trede ' + nr(k + 1), rigid: true,
-        prof: { name: 'Verbinding trede-boom (star)', x: WT, y: 60, note: 'las of voetplaatje tussen trede en boom' } });
-    }
   });
 
   // Consoles: koker van de kolomplaat tot de buitenboom, met een starre verbinding naar beide bomen
@@ -1470,22 +1472,23 @@ function buildDxfWireframe() {
     frameToDxf(add);
     const line = (layer, a, b) => add('LINE', layer, [[10, a[0]], [20, a[1]], [30, a[2]], [11, b[0]], [21, b[1]], [31, b[2]]]);
     const point = (layer, a) => add('POINT', layer, [[10, a[0]], [20, a[1]], [30, a[2]]]);
-    const curve = (layer, fn, f0, f1) => {
-      const n = Math.max(2, Math.ceil(Math.abs(f1 - f0) / STEP));
+    // Bogen in stukken van ongeveer 250 mm: fijn genoeg om de vorm te tonen, zonder minilijntjes
+    const curve = (layer, fn, f0, f1, r) => {
+      const n = Math.max(2, Math.ceil(Math.abs(f1 - f0) * r / 250));
       let prev = fn(f0);
       for (let k = 1; k <= n; k++) { const cur = fn(f0 + (f1 - f0) * k / n); line(layer, prev, cur); prev = cur; }
     };
     // Boven- en onderkant van de bomen
     for (const [r, w] of [[d.rIn - WT / 2, P.boomIn], [d.rOut + WT / 2, P.boomOut]]) {
       const bm = boomLines(d, w, r), fEnd = d.sweep - TOPL.t / r;
-      curve('REF_BOOM_BOVENKANT', f => P3(r, f, bm.top(f)), 0, fEnd);
-      curve('REF_BOOM_ONDERKANT', f => P3(r, f, bm.bot(f)), 0, fEnd);
+      curve('REF_BOOM_BOVENKANT', f => P3(r, f, bm.top(f)), 0, fEnd, r);
+      curve('REF_BOOM_ONDERKANT', f => P3(r, f, bm.bot(f)), 0, fEnd, r);
     }
-    // Omtrek van de treden aan de onderkant
+    // Omtrek van de treden aan de onderkant, als vierhoek: neus binnen en buiten, achterkant buiten en binnen
     for (let i = 1; i <= d.nT; i++) {
       const tp = treadPlan(d, B, i), yu = i * d.h - d.tTot;
-      const o = tp.outline.map(([x, z]) => [x, -z, yu]);
-      for (let k = 0; k < o.length; k++) line('REF_TREDE_OMTREK', o[k], o[(k + 1) % o.length]);
+      const o = [P3(d.rIn, tp.f0, yu), P3(d.rOut, tp.f0, yu), [tp.bo[0], -tp.bo[1], yu], [tp.bi[0], -tp.bi[1], yu]];
+      for (let k = 0; k < 4; k++) line('REF_TREDE_OMTREK', o[k], o[(k + 1) % 4]);
     }
     // Ankers van de kolomplaten
     for (const t of tieLayout(d)) {
@@ -1504,13 +1507,15 @@ function buildDxfWireframe() {
       const { width: a, height: b, depth: c } = g.parameters;
       const at = (x, y, z) => toW(v.set(x, y, z).applyMatrix4(m.matrix));
       if (layer === 'REF_BALUSTERS') { line(layer, at(0, -b / 2, 0), at(0, b / 2, 0)); continue; }
-      const C = [];
-      for (const x of [-a / 2, a / 2]) for (const y of [-b / 2, b / 2]) for (const z of [-c / 2, c / 2]) C.push(at(x, y, z));
-      for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) line(layer, C[i], C[i | bit]);
+      // Plaat als één rechthoek in het middenvlak, over de twee grootste maten; de dikte valt weg
+      const dims = [[a, 0], [b, 1], [c, 2]].sort((p, q) => q[0] - p[0]);
+      const corner = (s1, s2) => { const v3 = [0, 0, 0]; v3[dims[0][1]] = s1 * dims[0][0] / 2; v3[dims[1][1]] = s2 * dims[1][0] / 2; return at(...v3); };
+      const R4 = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+      for (let k = 0; k < 4; k++) line(layer, R4[k], R4[(k + 1) % 4]);
     }
     // Leuning
     for (const [r, on] of [[d.rOut + WT + 6, P.railOut], [d.rIn - WT - 6, P.railIn]]) {
-      if (on) curve('REF_HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep);
+      if (on) curve('REF_HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep, r);
     }
     // Ter referentie: bestaande kolom en HEA160
     if (P.column) {

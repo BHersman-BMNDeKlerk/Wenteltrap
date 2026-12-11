@@ -34,8 +34,9 @@ lettertypen van een CDN, dus er is een internetverbinding nodig.
     bestaande kolom en HEA160). De REF_-lijnen sluiten niet aan en zijn niet bedoeld om als staaf in te lezen.
   - *DXF draadmodel trap*: dezelfde systeemlijnen als 3D-lijnen in DXF (R2000, eenheid mm), met een laag per
     onderdeel en de steunpunten als punten. Bedoeld voor rekenpakketten die geen IFC-analysemodel inlezen.
-  - Alle systeemlijnen lopen van knoop naar knoop uit een gedeelde knopenset; punten die binnen 10 mm van
-    elkaar liggen worden samengevoegd. Zo sluiten de lijnen exact aan, zonder bijna-dubbele knopen.
+  - Alle systeemlijnen lopen van knoop naar knoop uit een gedeelde knopenset; punten die binnen 50 mm van
+    elkaar liggen worden samengevoegd. Zo sluiten de lijnen exact aan en is geen staaf korter dan 50 mm. De
+    treden lopen rechtstreeks tussen de hartlijnen van de bomen. De referentielijnen zijn minstens 100 mm lang.
 
 ## Uitgangspunten
 

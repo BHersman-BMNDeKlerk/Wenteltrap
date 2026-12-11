@@ -29,19 +29,21 @@ lettertypen van een CDN, dus er is een internetverbinding nodig.
     de aansluiting van de koker op de kolom ingeklemd.
   - *DXF 3D trap* en *DXF 3D compleet*: het 3D-model als DXF R2000 (3DFACE-vlakken, eenheid mm), met een laag per
     onderdeel; alleen de trap, of met kolom, HEA160 en hoeklijn onder de vloer.
-  - *DXF draadmodel uitgebreid*: lijnen en punten van alle onderdelen, elk op een eigen laag: hartlijn,
-    boven- en onderkant van de bomen, hartlijn, omtrek en opleggingen van de treden, de koker met zijn
-    knopen, platen, ankers, leuning, steunpunten en ter referentie de bestaande kolom en HEA160.
+  - *DXF draadmodel uitgebreid*: het draadmodel hieronder, plus op REF_-lagen de randen en onderdelen ter
+    orientatie (boven- en onderkant van de bomen, omtrek van de treden, platen, ankers, leuning en de
+    bestaande kolom en HEA160). De REF_-lijnen sluiten niet aan en zijn niet bedoeld om als staaf in te lezen.
   - *DXF draadmodel trap*: dezelfde systeemlijnen als 3D-lijnen in DXF (R2000, eenheid mm), met een laag per
     onderdeel en de steunpunten als punten. Bedoeld voor rekenpakketten die geen IFC-analysemodel inlezen.
+  - Alle systeemlijnen lopen van knoop naar knoop uit een gedeelde knopenset; punten die binnen 10 mm van
+    elkaar liggen worden samengevoegd. Zo sluiten de lijnen exact aan, zonder bijna-dubbele knopen.
 
 ## Uitgangspunten
 
 Volgens de controle door de constructeur:
 
-- Trede 1200 mm met een binnenstraal van 400 mm (buitenstraal 1600 mm), rechtsom omhoog, 270 graden,
-  de bovenste trede op vloerhoogte.
-- Bomen van strip 12x250; de 250 is de breedte haaks op de helling, verticaal gemeten is de strip breder.
+- Totale diameter 3500 mm over de buitenkant van de bomen en een trede van 1200 mm tussen de bomen
+  (straal treden 1735 mm, binnenstraal 535 mm), rechtsom omhoog, 270 graden, de bovenste trede op vloerhoogte.
+- Bomen van strip 15x250; de 250 is de breedte haaks op de helling, verticaal gemeten is de strip breder.
 - Treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, gemeten haaks op de
   tredeneus, in twee uitvoeringen: samengesteld uit staal 12 mm (bovenplaat met voor- en achterplaat), of
   eiken op een stalen strip van 12 mm, waarbij het eiken met een neusje over de kop van de strip valt zodat

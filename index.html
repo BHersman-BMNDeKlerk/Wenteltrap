@@ -205,7 +205,7 @@ body {
   <aside class="panel" aria-label="Parameters">
     <div class="title">
       <h1>Wenteltrap generator</h1>
-      <p>Trap A: rechtsom, 270°. Trede 1.200 mm, binnenstraal 400 mm.</p>
+      <p>Trap A: rechtsom, 270°. Diameter 3.500 mm over de bomen, trede 1.200 mm tussen de bomen.</p>
       <button type="button" id="btn-reset">Standaardwaarden herstellen</button>
     </div>
 
@@ -240,7 +240,7 @@ body {
 
     <section class="group" id="g-detail">
       <h2>Uitvoering</h2>
-      <p class="note">Volgens de constructeur: bomen van strip 12×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm. Eiken treden liggen op een stalen strip van 12 mm; het eiken valt met een neusje over de kop van de strip, zodat de trede van voren dikker oogt. Verder handregel buis Ø42,4, balusters plat 60×12 met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
+      <p class="note">Bomen van strip 15×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm. Eiken treden liggen op een stalen strip van 12 mm; het eiken valt met een neusje over de kop van de strip, zodat de trede van voren dikker oogt. Verder handregel buis Ø42,4, balusters plat 60×12 met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
     </section>
 
     <section class="group" id="g-kolom">
@@ -274,7 +274,7 @@ body {
       </div>
     </section>
 
-    <p class="note">Trede 1.200 mm met een binnenstraal van 400 mm (R&nbsp;=&nbsp;1.600) en de uitvoering volgens de constructeur. Draaihoek en kolompositie komen uit de tekening.</p>
+    <p class="note">Totale diameter 3.500 mm over de buitenkant van de bomen en een trede van 1.200 mm tussen de bomen (straal treden 1.735, binnenstraal 535). Draaihoek en kolompositie komen uit de tekening.</p>
   </aside>
 
   <main class="stage">
@@ -327,7 +327,7 @@ body {
 'use strict';
 
 const DEG = Math.PI / 180;
-const WT = 12;          // dikte van de bomen: strip 12 mm (mm)
+const WT = 15;          // dikte van de bomen: strip 15 mm (mm)
 const PLATE = 16;       // plaat boven de kolom (mm)
 const HOEK = 12;        // hoeklijn onder de vloer (mm)
 const HEA = { h: 152, b: 160, tw: 6, tf: 9 }; // HEA160
@@ -342,12 +342,12 @@ const CP = { w: 250, h: 200, t: 12, a: 90 }; // a: halve hartafstand van de anke
 const TREAD = { t: 12, wIn: 150, wOut: 250, nose: 20 }; // trede: staal 12 mm; breedte haaks op de neus bij de binnen- en de buitenboom; neusje van de eiken trede
 const BAL = { w: 60, gap: 100 }; // baluster plat 60x12; grootste vrije opening (Bbl art. 4.22: bol van 0,1 m)
 const TUBE = 42.4;      // handregel, buis (mm)
-const STATE_V = 10;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
+const STATE_V = 11;      // versie van de uitgangspunten; oudere bewaarde waarden vervallen
 const STEP = 2.5 * DEG; // facetgrootte van gebogen vlakken
 
 // Parameters in mm en graden.
 const P = {
-  rOut: 1600, rIn: 400, H: 3750, N: 18, sweep: 270, start: 0,
+  rOut: 1735, rIn: 535, H: 3750, N: 18, sweep: 270, start: 0,   // diameter 3500 over de bomen, trede 1200 tussen de bomen
   dir: 1, core: 'wang',
   loop: 400, t: 40, rail: 1000, boomOut: 250, boomIn: 250, treadMat: 'staal',
   risers: false, landing: true, floorGlass: false, railOut: true, railIn: true, showLoop: false,
@@ -1106,7 +1106,17 @@ function buildFrame() {
   if (d.spil) return null;
   const B = makeBuilder(d);
   const nodes = [], els = [];
-  const raw = (x, y, z) => { nodes.push([x, y, z]); return nodes.length - 1; };
+  // Elke knoop bestaat één keer: een nieuw punt binnen SNAP mm van een bestaande knoop wordt die knoop, zodat
+  // alle lijnen exact in dezelfde punten aansluiten en er geen bijna-dubbele knopen ontstaan.
+  const SNAP = 10;
+  const raw = (x, y, z) => {
+    for (let k = 0; k < nodes.length; k++) {
+      const q = nodes[k];
+      if (Math.hypot(q[0] - x, q[1] - y, q[2] - z) < SNAP) return k;
+    }
+    nodes.push([x, y, z]);
+    return nodes.length - 1;
+  };
   const node = (r, f, y) => { const p = B.pt(r, f, y); return raw(p.x, p.y, p.z); };
   const ties = tieLayout(d);
   const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;
@@ -1121,12 +1131,12 @@ function buildFrame() {
     const bm = boomLines(d, width, r);
     const fs = [];
     for (let j = 0; j <= 2 * d.nT; j++) fs.push(j * d.dA / 2);
-    for (const f of extra) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) > 1e-3)) fs.push(f);
+    for (const f of extra) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) * r > SNAP)) fs.push(f);
     fs.sort((a, b) => a - b);
     const last = fs.length - 1;
     const ids = fs.map((f, k) => node(r, f, k === 0 ? -SUP_DROP : k === last ? d.H - SUP_DROP : (bm.bot(f) + bm.top(f)) / 2));
     const prof = { name: `Strip ${WT}x${width}`, x: WT, y: width, note: 'breedte haaks op de helling' };
-    for (let k = 0; k < last; k++) els.push({ i: ids[k], j: ids[k + 1], name, prof });
+    for (let k = 0; k < last; k++) if (ids[k] !== ids[k + 1]) els.push({ i: ids[k], j: ids[k + 1], name, prof });
     const at = f => ids[fs.reduce((best, g, k) => (Math.abs(g - f) < Math.abs(fs[best] - f) ? k : best), 0)];
     return { ids, at };
   };
@@ -1143,6 +1153,7 @@ function buildFrame() {
         ? { name: `Trede eiken ${d.t} mm op strip ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.tTot, note: 'eiken op een stalen strip; gemiddelde breedte' }
         : { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
     for (const [sn, tn] of [[si, ni], [so, no]]) {
+      if (sn === tn) continue;
       els.push({ i: sn, j: tn, name: 'Verbinding trede ' + nr(k + 1), rigid: true,
         prof: { name: 'Verbinding trede-boom (star)', x: WT, y: 60, note: 'las of voetplaatje tussen trede en boom' } });
     }
@@ -1154,8 +1165,8 @@ function buildFrame() {
   for (const t of ties) {
     const link = (sn, side) => {
       const s = nodes[sn];
-      if (Math.abs(s[1] - t.y) <= 1) return sn;
       const m = raw(s[0], t.y, s[2]);
+      if (m === sn) return sn;
       els.push({ i: sn, j: m, name: `Verbinding ${t.name.toLowerCase()} met ${side}`, rigid: true,
         prof: { name: `PL150x${WT} (star)`, x: WT, y: 150, note: 'opstand of las tussen koker en boom' } });
       return m;
@@ -1414,46 +1425,49 @@ function dxfDocument(layers, entities) {
 // soort onderdeel; de steunpunten staan als punt op een eigen laag. Geschikt om in een rekenpakket zoals
 // AxisVM als staven in te lezen.
 function buildDxfFrame() {
+  if (derive().spil) return null;
+  return dxfDocument(FRAME_LAYERS, add => { frameToDxf(add); });
+}
+
+// Lagen en lijnen van het draadmodel (systeemlijnen). Alle lijnen lopen van knoop naar knoop uit één
+// gedeelde knopenset, dus ze sluiten exact op elkaar aan; de steunpunten liggen op die knopen.
+const FRAME_LAYERS = [['BINNENBOOM', 5], ['BUITENBOOM', 4], ['TREDEN', 2], ['KOKER', 1], ['VERBINDING_STAR', 6],
+  ['STEUNPUNT_SCHARNIER', 3], ['STEUNPUNT_INGEKLEMD', 1]];
+function frameToDxf(add) {
   const fr = buildFrame();
-  if (!fr) return null;
+  if (!fr) return false;
   const { nodes, els, plates, supports } = fr;
   const toW = v => [v[0], -v[2], v[1]];
   const layerOf = el => el.rigid ? 'VERBINDING_STAR' : /^Trede/.test(el.name) ? 'TREDEN'
     : el.name === 'Binnenboom' ? 'BINNENBOOM' : el.name === 'Buitenboom' ? 'BUITENBOOM' : 'KOKER';
-  const layers = [['BINNENBOOM', 5], ['BUITENBOOM', 4], ['TREDEN', 2], ['KOKER', 1], ['VERBINDING_STAR', 6],
-    ['STEUNPUNT_SCHARNIER', 3], ['STEUNPUNT_INGEKLEMD', 1]];
-  return dxfDocument(layers, add => {
-    for (const el of els) {
-      if (el.kind === 'kolom') continue;
-      const a = toW(nodes[el.i]), b = toW(nodes[el.j]);
-      add('LINE', layerOf(el), [[10, a[0]], [20, a[1]], [30, a[2]], [11, b[0]], [21, b[1]], [31, b[2]]]);
-    }
-    const point = (n, layer) => { const a = toW(nodes[n]); add('POINT', layer, [[10, a[0]], [20, a[1]], [30, a[2]]]); };
-    supports.forEach(([, n]) => point(n, 'STEUNPUNT_SCHARNIER'));
-    plates.forEach(({ node }) => point(node, 'STEUNPUNT_INGEKLEMD'));
-  });
+  for (const el of els) {
+    if (el.kind === 'kolom' || el.i === el.j) continue;
+    const a = toW(nodes[el.i]), b = toW(nodes[el.j]);
+    add('LINE', layerOf(el), [[10, a[0]], [20, a[1]], [30, a[2]], [11, b[0]], [21, b[1]], [31, b[2]]]);
+  }
+  const point = (n, layer) => { const a = toW(nodes[n]); add('POINT', layer, [[10, a[0]], [20, a[1]], [30, a[2]]]); };
+  supports.forEach(([, n]) => point(n, 'STEUNPUNT_SCHARNIER'));
+  plates.forEach(({ node }) => point(node, 'STEUNPUNT_INGEKLEMD'));
+  return true;
 }
 
-// Uitgebreid draadmodel als DXF: lijnen en punten van alle onderdelen, elk op een eigen laag, zodat de
-// constructeur zelf kiest waar hij krachten laat aangrijpen. Systeemlijnen, randen, opleggingen en
-// aansluitpunten van bomen, treden, koker en platen, de leuning, de steunpunten en ter referentie de
-// bestaande kolom en de HEA160.
+// Uitgebreid draadmodel als DXF. De constructieve lagen zijn precies het draadmodel: lijnen van knoop naar
+// knoop die exact op elkaar aansluiten, met de steunpunten op de knopen. Daarnaast staan op REF_-lagen de
+// randen en onderdelen ter oriëntatie: boven- en onderkant van de bomen, omtrek van de treden, platen,
+// hoeklijn, ankers, leuning en de bestaande kolom en HEA160. Die referentielijnen sluiten niet aan en zijn
+// niet bedoeld om als staaf in te lezen.
 function buildDxfWireframe() {
   const d = derive();
   if (d.spil) return null;
   const B = makeBuilder(d), toW = q => [q.x, -q.z, q.y];
   const P3 = (r, f, y) => toW(B.pt(r, f, y));
-  const layers = [
-    ['BOOM_BINNEN_HARTLIJN', 5], ['BOOM_BINNEN_BOVENKANT', 151], ['BOOM_BINNEN_ONDERKANT', 151],
-    ['BOOM_BUITEN_HARTLIJN', 4], ['BOOM_BUITEN_BOVENKANT', 131], ['BOOM_BUITEN_ONDERKANT', 131],
-    ['TREDE_HARTLIJN', 2], ['TREDE_OMTREK_ONDERKANT', 42], ['TREDE_OPLEGGING', 30],
-    ['KOKER_HARTLIJN', 1], ['KOKER_KNOOP', 1], ['VERBINDING_KOKER_BOOM', 6],
-    ['KOLOMPLAAT', 8], ['ANKERS', 1], ['VOETPLAAT', 8], ['HOEKLIJN_BOVENAAN', 8], ['OPSTAND', 8],
-    ['HANDREGEL', 9], ['BALUSTERS', 9],
-    ['STEUNPUNT_VOETPLAAT', 3], ['STEUNPUNT_HOEKLIJN', 3], ['STEUNPUNT_KOLOM', 3],
-    ['BESTAAND_KOLOM_HARTLIJN', 252], ['BESTAAND_HEA160_HARTLIJN', 252],
+  const layers = [...FRAME_LAYERS,
+    ['REF_BOOM_BOVENKANT', 151], ['REF_BOOM_ONDERKANT', 151], ['REF_TREDE_OMTREK', 42],
+    ['REF_KOLOMPLAAT', 8], ['REF_ANKERS', 1], ['REF_VOETPLAAT', 8], ['REF_HOEKLIJN_BOVENAAN', 8], ['REF_OPSTAND', 8],
+    ['REF_HANDREGEL', 9], ['REF_BALUSTERS', 9], ['REF_BESTAAND_KOLOM', 252], ['REF_BESTAAND_HEA160', 252],
   ];
   return dxfDocument(layers, add => {
+    frameToDxf(add);
     const line = (layer, a, b) => add('LINE', layer, [[10, a[0]], [20, a[1]], [30, a[2]], [11, b[0]], [21, b[1]], [31, b[2]]]);
     const point = (layer, a) => add('POINT', layer, [[10, a[0]], [20, a[1]], [30, a[2]]]);
     const curve = (layer, fn, f0, f1) => {
@@ -1461,67 +1475,50 @@ function buildDxfWireframe() {
       let prev = fn(f0);
       for (let k = 1; k <= n; k++) { const cur = fn(f0 + (f1 - f0) * k / n); line(layer, prev, cur); prev = cur; }
     };
-    // Bomen: hartlijn, boven- en onderkant
-    for (const [side, r, hgt] of [['BINNEN', d.rIn - WT / 2, P.boomIn], ['BUITEN', d.rOut + WT / 2, P.boomOut]]) {
-      const bm = boomLines(d, hgt, r), fEnd = d.sweep - TOPL.t / r;
-      curve(`BOOM_${side}_HARTLIJN`, f => P3(r, f, (bm.bot(f) + bm.top(f)) / 2), 0, fEnd);
-      curve(`BOOM_${side}_BOVENKANT`, f => P3(r, f, bm.top(f)), 0, fEnd);
-      curve(`BOOM_${side}_ONDERKANT`, f => P3(r, f, bm.bot(f)), 0, fEnd);
+    // Boven- en onderkant van de bomen
+    for (const [r, w] of [[d.rIn - WT / 2, P.boomIn], [d.rOut + WT / 2, P.boomOut]]) {
+      const bm = boomLines(d, w, r), fEnd = d.sweep - TOPL.t / r;
+      curve('REF_BOOM_BOVENKANT', f => P3(r, f, bm.top(f)), 0, fEnd);
+      curve('REF_BOOM_ONDERKANT', f => P3(r, f, bm.bot(f)), 0, fEnd);
     }
-    // Treden: hartlijn van boom tot boom, omtrek aan de onderkant, opleggingen op de bomen (voor, midden, achter)
-    const rI = d.rIn - WT / 2, rO = d.rOut + WT / 2;
+    // Omtrek van de treden aan de onderkant
     for (let i = 1; i <= d.nT; i++) {
-      const tp = treadPlan(d, B, i), yu = i * d.h - d.tTot, ym = i * d.h - d.tTot / 2;
-      const fIn = tp.f0 + Math.asin(Math.min(0.95, TREAD.wIn / 2 / rI)), fOut = tp.f0 + Math.asin(Math.min(0.95, TREAD.wOut / 2 / rO));
-      line('TREDE_HARTLIJN', P3(rI, fIn, ym), P3(rO, fOut, ym));
+      const tp = treadPlan(d, B, i), yu = i * d.h - d.tTot;
       const o = tp.outline.map(([x, z]) => [x, -z, yu]);
-      for (let k = 0; k < o.length; k++) line('TREDE_OMTREK_ONDERKANT', o[k], o[(k + 1) % o.length]);
-      for (const [r, a] of [[rI, tp.aIn], [rO, tp.aOut]]) for (const f of [tp.f0, tp.f0 + a / 2, tp.f0 + a]) point('TREDE_OPLEGGING', P3(r, f, yu));
+      for (let k = 0; k < o.length; k++) line('REF_TREDE_OMTREK', o[k], o[(k + 1) % o.length]);
     }
-    // Koppelingen: hartlijn van de kolomplaat tot de buitenboom, knopen op de bomen, verbinding naar de boom
-    const bIn = boomLines(d, P.boomIn, rI), bOut = boomLines(d, P.boomOut, rO);
+    // Ankers van de kolomplaten
     for (const t of tieLayout(d)) {
-      const W = (xz, y) => [xz[0], -xz[1], y];
-      const S = W(t.S, t.y), pi = W(t.p, t.y), po = W(t.po, t.y), end = W(t.end, t.y);
-      line('KOKER_HARTLIJN', S, pi); line('KOKER_HARTLIJN', pi, po); line('KOKER_HARTLIJN', po, end);
-      [S, pi, po].forEach(q => point('KOKER_KNOOP', q));
-      line('VERBINDING_KOKER_BOOM', pi, P3(rI, t.fIn, (bIn.bot(t.fIn) + bIn.top(t.fIn)) / 2));
-      line('VERBINDING_KOKER_BOOM', po, P3(rO, t.fOut, (bOut.bot(t.fOut) + bOut.top(t.fOut)) / 2));
-      point('STEUNPUNT_KOLOM', S);
-      for (const sa of [-CP.a, CP.a]) point('ANKERS', W([t.face[0] + t.s[0] * sa, t.face[1] + t.s[1] * sa], t.y));
+      for (const sa of [-CP.a, CP.a]) point('REF_ANKERS', [t.face[0] + t.s[0] * sa, -(t.face[1] + t.s[1] * sa), t.y]);
     }
-    // Platen en hoeklijn: de ribben van de onderdelen in het 3D-model
+    // Platen, hoeklijn en balusters: de ribben of hartlijnen van de onderdelen in het 3D-model
     const v = new THREE.Vector3();
     for (const m of model.children) {
       const p = m.userData.part, g = m.geometry;
       if (!p || g.type !== 'BoxGeometry') continue;
-      const layer = /^Voetplaat (binnen|buiten)boom/.test(p.name) ? 'VOETPLAAT' : /^Kolomplaat/.test(p.name) ? 'KOLOMPLAAT'
-        : p.name === 'Hoeklijn bovenaan' ? 'HOEKLIJN_BOVENAAN' : /^Opstand/.test(p.name) ? 'OPSTAND'
-        : /^Baluster/.test(p.name) ? 'BALUSTERS' : null;
+      const layer = /^Voetplaat (binnen|buiten)boom/.test(p.name) ? 'REF_VOETPLAAT' : /^Kolomplaat/.test(p.name) ? 'REF_KOLOMPLAAT'
+        : p.name === 'Hoeklijn bovenaan' ? 'REF_HOEKLIJN_BOVENAAN' : /^Opstand/.test(p.name) ? 'REF_OPSTAND'
+        : /^Baluster/.test(p.name) ? 'REF_BALUSTERS' : null;
       if (!layer) continue;
       m.updateMatrix();
       const { width: a, height: b, depth: c } = g.parameters;
       const at = (x, y, z) => toW(v.set(x, y, z).applyMatrix4(m.matrix));
-      if (layer === 'BALUSTERS') { line(layer, at(0, -b / 2, 0), at(0, b / 2, 0)); continue; }
+      if (layer === 'REF_BALUSTERS') { line(layer, at(0, -b / 2, 0), at(0, b / 2, 0)); continue; }
       const C = [];
       for (const x of [-a / 2, a / 2]) for (const y of [-b / 2, b / 2]) for (const z of [-c / 2, c / 2]) C.push(at(x, y, z));
       for (let i = 0; i < 8; i++) for (const bit of [1, 2, 4]) if (!(i & bit)) line(layer, C[i], C[i | bit]);
     }
     // Leuning
     for (const [r, on] of [[d.rOut + WT + 6, P.railOut], [d.rIn - WT - 6, P.railIn]]) {
-      if (!on) continue;
-      curve('HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep);
+      if (on) curve('REF_HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep);
     }
-    // Steunpunten: bomen op de voetplaten en tegen de hoeklijn
-    point('STEUNPUNT_VOETPLAAT', P3(rI, 0, BASE_T - SUP_DROP)); point('STEUNPUNT_VOETPLAAT', P3(rO, 0, BASE_T - SUP_DROP));
-    point('STEUNPUNT_HOEKLIJN', P3(rI, d.sweep, d.H - SUP_DROP)); point('STEUNPUNT_HOEKLIJN', P3(rO, d.sweep, d.H - SUP_DROP));
     // Ter referentie: bestaande kolom en HEA160
     if (P.column) {
       const u = B.radial(d.sweep), tt = B.tangent(d.sweep);
       const at = (a, b, y) => toW(new THREE.Vector3(u.x * a + tt.x * b, y, u.z * a + tt.z * b));
-      line('BESTAAND_KOLOM_HARTLIJN', at(P.colX, P.colY, 0), at(P.colX, P.colY, d.colTop));
+      line('REF_BESTAAND_KOLOM', at(P.colX, P.colY, 0), at(P.colX, P.colY, d.colTop));
       const yH = d.colTop + PLATE + HEA.h / 2;
-      line('BESTAAND_HEA160_HARTLIJN', at(P.colX - 150, P.colY, yH), at(d.rOut + 800, P.colY, yH));
+      line('REF_BESTAAND_HEA160', at(P.colX - 150, P.colY, yH), at(d.rOut + 800, P.colY, yH));
     }
   });
 }

@@ -70,5 +70,6 @@ Controleer ze op wetten.overheid.nl voordat je erop toetst.
 ## Beperkingen
 
 - De generator rekent niet: de sterkte en stijfheid van de trap zijn door de constructeur bepaald.
+- Koker en kolom zijn in het 3D-model hol gemodelleerd, zodat volumes en gewichten in de IFC kloppen.
 - De IFC-geometrie bestaat uit driehoeksvlakken. Het bestand is bedoeld voor coordinatie en visuele
   controle, niet als productiemodel.

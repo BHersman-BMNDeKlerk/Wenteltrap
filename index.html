@@ -997,7 +997,14 @@ function buildModel(d) {
       m.position.set(c.x, (y0 + y1) / 2, c.z); m.rotation.y = rot;
     };
     part('IfcColumn', 'Kolom KK250/10', 'COLUMN', null, false);
-    block(250, 0, topY);
+    {   // koker 250x250x10 als vier wanden
+      const ux = [Math.cos(rot), -Math.sin(rot)], uz = [Math.sin(rot), Math.cos(rot)];
+      const wall = (sx, sz2, ox, oz) => {
+        const m = add(new THREE.BoxGeometry(sx, topY, sz2), mats.steel);
+        m.position.set(c.x + ux[0] * ox + uz[0] * oz, topY / 2, c.z + ux[1] * ox + uz[1] * oz); m.rotation.y = rot;
+      };
+      wall(10, 250, 120, 0); wall(10, 250, -120, 0); wall(230, 10, 0, 120); wall(230, 10, 0, -120);
+    }
     part('IfcPlate', 'Voetplaat kolom', 'SHEET', null, false);
     block(400, 0, 20);
     part('IfcPlate', 'Plaat boven kolom', 'SHEET', null, false);
@@ -1020,11 +1027,17 @@ function buildModel(d) {
     // binnenboom op de koker, dan loopt de koker er ononderbroken onder door; anders gaat hij erdoorheen.
     for (const tie of ties) {
       part('IfcMember', tie.name, 'STRUT');
+      // Koker als vier wanden van TIE.w dik, zodat volume en gewicht in de IFC kloppen
       const seg = (a, b) => {
-        const dx = b[0] - a[0], dz = b[1] - a[1];
-        const m = add(new THREE.BoxGeometry(Math.hypot(dx, dz), TIE.h, TIE.b), mats.steel);
-        m.position.set((a[0] + b[0]) / 2, tie.y, (a[1] + b[1]) / 2);
-        m.rotation.y = Math.atan2(-dz, dx);
+        const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), th = Math.atan2(-dz, dx);
+        const sz = [Math.sin(th), Math.cos(th)];   // lokale z-as in de plattegrond
+        const wall = (h, w, dy, dzl) => {
+          const m = add(new THREE.BoxGeometry(L, h, w), mats.steel);
+          m.position.set((a[0] + b[0]) / 2 + sz[0] * dzl, tie.y + dy, (a[1] + b[1]) / 2 + sz[1] * dzl);
+          m.rotation.y = th;
+        };
+        wall(TIE.w, TIE.b, (TIE.h - TIE.w) / 2, 0); wall(TIE.w, TIE.b, -(TIE.h - TIE.w) / 2, 0);
+        wall(TIE.h - 2 * TIE.w, TIE.w, 0, (TIE.b - TIE.w) / 2); wall(TIE.h - 2 * TIE.w, TIE.w, 0, -(TIE.b - TIE.w) / 2);
       };
       if (tie.gapIn > 0) seg(tie.S, tie.end);
       else { seg(tie.S, tie.q); seg(tie.q2, tie.end); }

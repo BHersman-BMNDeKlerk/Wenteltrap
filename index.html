@@ -240,7 +240,7 @@ body {
 
     <section class="group" id="g-detail">
       <h2>Uitvoering</h2>
-      <p class="note">Bomen van strip 15×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm. Eiken treden liggen op een stalen strip van 12 mm; het eiken valt met een neusje over de kop van de strip, zodat de trede van voren dikker oogt. Verder handregel buis Ø42,4, balusters plat 60×12 met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
+      <p class="note">Bomen van strip 15×250 (breedte haaks op de helling), treden met een breedte van 150 mm bij de binnenboom tot 250 mm bij de buitenboom, console koker 100×100×8. Stalen treden zijn samengesteld uit plaat van 12 mm. Eiken treden liggen op een stalen strip van 12 mm; het eiken valt met een neusje over de kop van de strip, zodat de trede van voren dikker oogt. Verder handregel buis Ø42,4, balusters plat 60×12 op de bomen gelast, met een opening van hoogstens 100 mm, en één antislipstrook per trede.</p>
     </section>
 
     <section class="group" id="g-kolom">
@@ -481,8 +481,8 @@ function renderChecks(d) {
   const n = NORM[P.use] || NORM.woon;
   const side = Math.min(d.rl - d.rIn, d.rOut - d.rl);
   const gaps = [];
-  if (P.railOut) gaps.push({ side: 'buiten', ...balusterLayout(d, d.rOut + WT + 6) });
-  if (P.railIn && !d.spil) gaps.push({ side: 'binnen', ...balusterLayout(d, d.rIn - WT - 6) });
+  if (P.railOut) gaps.push({ side: 'buiten', ...balusterLayout(d, d.rOut + WT / 2) });
+  if (P.railIn && !d.spil) gaps.push({ side: 'binnen', ...balusterLayout(d, d.rIn - WT / 2) });
   $('norm-note').textContent = `Bbl tabel 4.26 en art. 4.21–4.22, nieuwbouw: ${n.label}. Toets altijd aan de officiële tekst.`;
   $('cells').innerHTML = [
     cell('Optrede', nl(d.h, 1), 'mm', `max. ${n.riser}`, d.h <= n.riser + 0.05),
@@ -958,7 +958,8 @@ function buildModel(d) {
     slat(d.sweep, rA, rB, lvl + TOPL.t - TOPL.a, lvl + TOPL.t, -TOPL.t, 0, mats.steel);
   }
 
-  // Leuning: handregel buis 42,4 op balusters plat 60x12, één per optrede, tegen de zijkant van de boom
+  // Leuning: handregel buis 42,4 op balusters plat 60x12, op de bovenkant van de boom gelast; leuning en
+  // balusters staan op de hartlijn van de boom
   // Een baluster aan de binnenboom die op een koppeling uitkomt, staat op de koker
   const footY = (r, f, side, y) => {
     if (side !== 'binnen') return y;
@@ -973,11 +974,11 @@ function buildModel(d) {
     add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 3, TUBE / 2, 12), mats.steel);
     balusterLayout(d, r).fs.forEach((f, k) => {
       part('IfcMember', 'Baluster ' + side + ' ' + nr(k + 1), 'POST');
-      slat(f, r - 6, r + 6, footY(r, f, side, Math.max(bm.bot(f), bm.top(f) - 120)), yRail(f), -BAL.w / 2, BAL.w / 2, mats.steel);
+      slat(f, r - 6, r + 6, footY(r, f, side, bm.top(f)), yRail(f), -BAL.w / 2, BAL.w / 2, mats.steel);
     });
   };
-  if (P.railOut) railing(d.rOut + WT + 6, bOut, 'buiten');
-  if (P.railIn && !d.spil) railing(d.rIn - WT - 6, bIn, 'binnen');
+  if (P.railOut) railing(d.rOut + WT / 2, bOut, 'buiten');
+  if (P.railIn && !d.spil) railing(d.rIn - WT / 2, bIn, 'binnen');
 
   // Vloer van de verdieping, vanaf de laatste optrede
   part(null);
@@ -1527,7 +1528,7 @@ function buildDxfWireframe() {
       for (let k = 0; k < 4; k++) line(layer, R4[k], R4[(k + 1) % 4]);
     }
     // Leuning
-    for (const [r, on] of [[d.rOut + WT + 6, P.railOut], [d.rIn - WT - 6, P.railIn]]) {
+    for (const [r, on] of [[d.rOut + WT / 2, P.railOut], [d.rIn - WT / 2, P.railIn]]) {
       if (on) curve('REF_HANDREGEL', f => P3(r, f, d.yN(f) + d.rail - TUBE / 2), 0, d.sweep, r);
     }
     // Ter referentie: bestaande kolom en HEA160

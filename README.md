@@ -51,8 +51,8 @@ Volgens de controle door de constructeur:
   de trede van voren dikker oogt. Een antislipstrook per trede.
 - Console koker 100x100x8, haaks uit de kolom KK250/10 onder de trap door tot aan de buitenboom, op een
   plaat van 250x200 met twee ankers. Standaard alleen de bovenste console.
-- Handregel buis 42,4 mm op 1000 mm boven de tredeneuzen, balusters plat 60x12, gelijkmatig verdeeld met
-  een vrije opening van hoogstens 100 mm. Geen knieregel of andere opstapmogelijkheid tussen 0,2 en 0,7 m.
+- Handregel buis 42,4 mm op 1000 mm boven de tredeneuzen, balusters plat 60x12 op de bovenkant van de bomen
+  gelast, gelijkmatig verdeeld met een vrije opening van hoogstens 100 mm. Geen knieregel of andere opstapmogelijkheid tussen 0,2 en 0,7 m.
 - Onderaan staan de bomen op voetplaten van 250x300x20 op de constructievloer; bovenaan zitten ze vast
   aan een hoeklijn L100x100x10 langs de vloerrand, op de kanaalplaatvloer.
 - Verdiepingshoogte 3750 mm, 18 optreden, vloeropbouw 330 mm (bovenkant kolom op 3240 mm).

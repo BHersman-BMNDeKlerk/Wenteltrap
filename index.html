@@ -1141,12 +1141,14 @@ function buildFrame() {
   const tIn = p => p.f0 + Math.asin(Math.min(0.95, TREAD.wIn / 2 / rI));
   const tOut = p => p.f0 + Math.asin(Math.min(0.95, TREAD.wOut / 2 / rO));
 
-  // Een boom: strip langs de schroeflijn met knopen bij de treden en de consoles; daartussen extra knopen
-  // zodat geen stuk langer is dan MAXSEG. Aansluitpunten binnen SNAP van elkaar worden één knoop.
-  const stringer = (r, width, extra, name) => {
+  // Een boom: strip langs de schroeflijn met knopen bij de consoles en de treden; daartussen extra knopen
+  // zodat geen stuk langer is dan MAXSEG. Een console krijgt altijd een eigen knoop precies op zijn eigen
+  // plek, zodat de koker recht blijft; een trede die binnen SNAP daarvan valt, sluit op die knoop aan.
+  const stringer = (r, width, prio, extra, name) => {
     const bm = boomLines(d, width, r);
     const fs = [0, d.sweep];
-    for (const f of [...extra].sort((a, b) => a - b)) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) * r > SNAP)) fs.push(f);
+    for (const list of [prio, extra])
+      for (const f of [...list].sort((a, b) => a - b)) if (f > 0 && f < d.sweep && fs.every(g => Math.abs(g - f) * r > SNAP)) fs.push(f);
     fs.sort((a, b) => a - b);
     const all = [];
     for (let k = 0; k < fs.length - 1; k++) {
@@ -1161,8 +1163,8 @@ function buildFrame() {
     const at = f => ids[all.reduce((best, g, k) => (Math.abs(g - f) < Math.abs(all[best] - f) ? k : best), 0)];
     return { ids, at };
   };
-  const inner = stringer(rI, P.boomIn, [...ties.map(t => t.fIn), ...plans.map(tIn)], 'Binnenboom');
-  const outer = stringer(rO, P.boomOut, [...ties.map(t => t.fOut), ...plans.map(tOut)], 'Buitenboom');
+  const inner = stringer(rI, P.boomIn, ties.map(t => t.fIn), plans.map(tIn), 'Binnenboom');
+  const outer = stringer(rO, P.boomOut, ties.map(t => t.fOut), plans.map(tOut), 'Buitenboom');
 
   // Treden: staaf van boom tot boom door het hart van de trede, rechtstreeks tussen de knopen op de hartlijn
   // van de bomen. Dat de trede hoger ligt dan die hartlijn, is een excentriciteit die de constructeur zelf
@@ -1175,20 +1177,26 @@ function buildFrame() {
         : { name: `Trede staal ${TREAD.t} mm, ${TREAD.wIn}-${TREAD.wOut} breed`, x: Math.round((TREAD.wIn + TREAD.wOut) / 2), y: d.t, note: 'samengesteld uit staal 12 mm; gemiddelde breedte' } });
   });
 
-  // Consoles: koker van de kolomplaat tot de buitenboom, met een starre verbinding naar beide bomen
+  // Consoles: koker van de kolomplaat tot de buitenboom, met een starre verbinding naar de binnenboom. De
+  // koker ligt in het model recht en waterpas op de hoogte van de hartlijn van de buitenboom op de plek van
+  // de console; het verschil met het werkelijke hart van de koker is een excentriciteit (zie de opmerking).
   const plates = [];
-  const tp = { name: `K${TIE.h}x${TIE.b}x${TIE.w}`, hollow: true, x: TIE.b, y: TIE.h, w: TIE.w };
+  const bmO = boomLines(d, P.boomOut, rO);
   for (const t of ties) {
+    const kz = (bmO.bot(t.fOut) + bmO.top(t.fOut)) / 2;
+    const ecc = Math.round(kz - t.y);
+    const tp = { name: `K${TIE.h}x${TIE.b}x${TIE.w}`, hollow: true, x: TIE.b, y: TIE.h, w: TIE.w,
+      note: `hart koker in het model op de hartlijn van de buitenboom; werkelijk hart ${Math.abs(ecc)} mm ${ecc >= 0 ? 'lager' : 'hoger'}` };
     const link = (sn, side) => {
       const s = nodes[sn];
-      const m = raw(s[0], t.y, s[2]);
+      const m = raw(s[0], kz, s[2]);
       if (m === sn) return sn;
       els.push({ i: sn, j: m, name: `Verbinding ${t.name.toLowerCase()} met ${side}`, rigid: true,
         prof: { name: `PL150x${WT} (star)`, x: WT, y: 150, note: 'opstand of las tussen koker en boom' } });
       return m;
     };
     const pi = link(inner.at(t.fIn), 'binnenboom'), po = link(outer.at(t.fOut), 'buitenboom');
-    const plate = raw(t.S[0], t.y, t.S[1]);
+    const plate = raw(t.S[0], kz, t.S[1]);
     els.push({ i: plate, j: pi, name: t.name, prof: tp }, { i: pi, j: po, name: t.name, prof: tp });
     plates.push({ node: plate, name: 'Aansluiting ' + t.name.toLowerCase() + ' op kolom' });
   }
